@@ -3,16 +3,16 @@ Name:Magic the Puzzling - Duelist #4 - Pick a card
 Goal:Survive
 Turns:1
 Difficulty:Common
-Description:Your opponent is Henry. He likes Merfolk. Thanks to a Lord of Atlantis and a Phantasmal Terrain, he has been islandwalking his way to victory. You, on the other hand, are playing a card-denial deck that hasn't quite kicked in like it should. Last turn you used two Visions to check both libraries, and you know that if you could only empty Henry's hand, the tide of the game would turn. You'd better do it soon, though, because you only have three cards left in your library. (And wouldn't you know it, your Feldon's Cane is the last card!)\n\nIt is the beginning of your upkeep phase. Empty Henry's hand, keep Henry from being able to defeat you next turn, and get your Feldon's Cane in play and use it. Oh, and do it all this turn.
+Description:Your opponent is Henry. He likes Merfolk. Thanks to a Lord of Atlantis and a Phantasmal Terrain, he has been islandwalking his way to victory. You, on the other hand, are playing a card-denial deck that hasn't quite kicked in like it should. Last turn you used two Visions to check both libraries, and you know that if you could only empty Henry's hand, the tide of the game would turn. You'd better do it soon, though, because you only have three cards left in your library. (And wouldn't you know it, your Feldon's Cane is the last card!)\n\nIt is the beginning of your upkeep phase. Empty Henry's hand, keep Henry from being able to defeat you next turn, and get your Feldon's Cane in play and use it. Oh, and do it all this turn.\n\n(This puzzle's board has been adjusted slightly from the originally published version so that it remains solvable under current Magic rules and Oracle text.)
 [state]
 ActivePlayer=human
 ActivePhase=upkeep
 HumanLife=6
 AILife=16
 AIName=Henry
-humanhand=Martyr's Cry|Set:DRK; Sinkhole|Set:2ED; Basal Thrull|Set:FEM|Art:4;
+humanhand=Martyr's Cry|Set:DRK; Sinkhole|Set:2ED; Basal Thrull|Set:FEM|Art:4; Initiates of the Ebon Hand|Set:FEM|Art:1; Heaven's Gate|Set:LEG;
 humanprecast=
-humangraveyard=Initiates of the Ebon Hand|Set:FEM|Art:1; Heaven's Gate|Set:LEG;
+humangraveyard=
 humanlibrary=Disenchant|Set:3ED; Hymn to Tourach|Set:FEM|Art:1; Feldon's Cane|Set:ATQ;
 humanBattlefield=Icatian Store|Set:FEM|Counters:STORAGE=2; Ruins of Trokair|Set:FEM; Plains|Set:3ED; Glasses of Urza|Set:3ED; Disrupting Scepter|Set:3ED; Hypnotic Specter|Set:3ED; Scrubland|Set:3ED; Scrubland|Set:3ED|Id:1; City of Shadows|Set:DRK|Counters:STORAGE=4; Ashnod's Altar|Set:ATQ; Cyclopean Tomb|Set:2ED; Hand of Justice|Set:FEM; The Rack|Set:ATQ; Mindstab Thrull|Set:FEM|Art:3; Mindstab Thrull|Set:FEM|Art:2; Icatian Javelineers|Set:FEM|Art:2|Counters:JAVELIN=1;
 aihand=Counterspell|Set:3ED; Jump|Set:3ED; Svyelunite Priest|Set:FEM;
