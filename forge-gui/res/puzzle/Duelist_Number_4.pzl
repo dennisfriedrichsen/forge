@@ -10,9 +10,9 @@ ActivePhase=upkeep
 HumanLife=6
 AILife=16
 AIName=Henry
-humanhand=Martyr's Cry|Set:DRK; Sinkhole|Set:2ED; Basal Thrull|Set:FEM|Art:4;
+humanhand=Martyr's Cry|Set:DRK; Sinkhole|Set:2ED; Basal Thrull|Set:FEM|Art:4; Initiates of the Ebon Hand|Set:FEM|Art:1; Heaven's Gate|Set:LEG;
 humanprecast=
-humangraveyard=Initiates of the Ebon Hand|Set:FEM|Art:1; Heaven's Gate|Set:LEG;
+humangraveyard=
 humanlibrary=Disenchant|Set:3ED; Hymn to Tourach|Set:FEM|Art:1; Feldon's Cane|Set:ATQ;
 humanBattlefield=Icatian Store|Set:FEM|Counters:STORAGE=2; Ruins of Trokair|Set:FEM; Plains|Set:3ED; Glasses of Urza|Set:3ED; Disrupting Scepter|Set:3ED; Hypnotic Specter|Set:3ED; Scrubland|Set:3ED; Scrubland|Set:3ED|Id:1; City of Shadows|Set:DRK|Counters:STORAGE=4; Ashnod's Altar|Set:ATQ; Cyclopean Tomb|Set:2ED; Hand of Justice|Set:FEM; The Rack|Set:ATQ; Mindstab Thrull|Set:FEM|Art:3; Mindstab Thrull|Set:FEM|Art:2; Icatian Javelineers|Set:FEM|Art:2|Counters:JAVELIN=1;
 aihand=Counterspell|Set:3ED; Jump|Set:3ED; Svyelunite Priest|Set:FEM;
