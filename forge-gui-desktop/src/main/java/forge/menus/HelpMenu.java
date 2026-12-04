@@ -175,7 +175,7 @@ public final class HelpMenu {
     protected static File getFile(String filename) {
         // !! Linux is case-sensitive so file name and extension need to match exactly !!
         File file = null;
-        String filePath = FileUtil.pathCombine(GuiDesktop.getInstallDir(), filename);
+        String filePath = GuiDesktop.resolveInstallPath(filename);
         if (FileUtil.doesFileExist(filePath)) {
             file = new File(filePath);
         }
