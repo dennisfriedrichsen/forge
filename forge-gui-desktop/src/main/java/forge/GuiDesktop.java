@@ -95,6 +95,14 @@ public class GuiDesktop implements IGuiBase {
         return StringUtils.defaultIfBlank(System.getProperty("forge.assetsDir"), System.getProperty("user.dir"));
     }
 
+    /**
+     * Resolves a file under the install folder. ForgeConstants paths already start with the assets dir,
+     * which is absolute when -Dforge.assetsDir is set (the macOS app), so those are returned unchanged.
+     */
+    public static String resolveInstallPath(String filename) {
+        return new File(filename).isAbsolute() ? filename : FileUtil.pathCombine(getInstallDir(), filename);
+    }
+
     @Override
     public String getAssetsDir() {
         // For launchers that don't start in the install folder

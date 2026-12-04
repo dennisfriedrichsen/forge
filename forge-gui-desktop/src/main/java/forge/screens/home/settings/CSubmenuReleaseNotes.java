@@ -76,11 +76,11 @@ public enum CSubmenuReleaseNotes implements ICDoc {
      */
     private static String getReleaseNotes() {
         final String filename = ForgeConstants.CHANGES_FILE_NO_RELEASE;
-        final String filePath = FileUtil.pathCombine(GuiDesktop.getInstallDir(), filename);
+        final String filePath = GuiDesktop.resolveInstallPath(filename);
 
         //The file packaged with full releases is not the same as the one for snapshots
         final String filenameRelease = ForgeConstants.CHANGES_FILE;
-        final String filePathRelease = FileUtil.pathCombine(GuiDesktop.getInstallDir(), filenameRelease);
+        final String filePathRelease = GuiDesktop.resolveInstallPath(filenameRelease);
 
         String notes;
 
