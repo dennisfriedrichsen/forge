@@ -179,8 +179,8 @@ public class VAssignCombatDamage {
         final JPanel pnlInfo = new JPanel(new MigLayout("insets 0, gap 0, wrap"));
         pnlInfo.setOpaque(false);
         pnlInfo.add(lblTotalDamage, "gap 0 0 20px 5px");
-        pnlInfo.add(new FLabel.Builder().text(localizer.getMessage("lblLClickDamageMessage")).build(), "gap 0 0 0 5px");
-        pnlInfo.add(new FLabel.Builder().text(localizer.getMessage("lblRClickDamageMessage")).build(), "gap 0 0 0 5px");
+        pnlInfo.add(buildWrappedLabel(localizer.getMessage("lblLClickDamageMessage")), "gap 0 0 0 5px");
+        pnlInfo.add(buildWrappedLabel(localizer.getMessage("lblRClickDamageMessage")), "gap 0 0 0 5px");
 
         // Defenders area
         final JPanel pnlDefenders = new JPanel();
@@ -251,6 +251,17 @@ public class VAssignCombatDamage {
         dlg.setLocation((overlay.getWidth() - wDlg) / 2, (overlay.getHeight() - hDlg) / 2);
         dlg.setModalityType(ModalityType.APPLICATION_MODAL);
         dlg.setVisible(true);
+    }
+
+    /**
+     * Width available to the info text to the right of the attacker card:
+     * dialog width minus the attacker column (50px gap + 125px card), the 20px gap and a right margin.
+     */
+    private static final int INFO_TEXT_WIDTH = 440;
+
+    /** Builds a label whose text wraps within the info column instead of running off the dialog edge. */
+    static JLabel buildWrappedLabel(final String text) {
+        return new FLabel.Builder().text("<html><div style='width:" + INFO_TEXT_WIDTH + "px'>" + text + "</div></html>").build();
     }
 
     /**
