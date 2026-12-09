@@ -278,6 +278,20 @@ public class FOptionPane extends FDialog {
         }
 
         this.setSize(width, this.getHeight() + buttonHeight); //resize dialog again to account for buttons
+        fitHeightToContent();
+    }
+
+    /**
+     * Grow the dialog to the height its layout needs. Adding buttonHeight to the
+     * packed height leaves out the gaps and insets around the button row, and the
+     * message can wrap differently at the final width, which cut off the buttons.
+     */
+    private void fitHeightToContent() {
+        this.validate();
+        final int neededHeight = this.getPreferredSize().height;
+        if (neededHeight > this.getHeight()) {
+            this.setSize(this.getWidth(), neededHeight);
+        }
     }
 
     @Override
@@ -286,6 +300,7 @@ public class FOptionPane extends FDialog {
 
         if (visible) {
             result = -1; //default result to -1 when shown, indicating dialog closed without choosing option
+            fitHeightToContent(); //content may have changed since construction
         }
         super.setVisible(visible);
     }
