@@ -1082,6 +1082,21 @@ public class FSkin {
         }
     }
 
+    /**
+     * The desktop UI keeps its own font. font1.ttf is the font the mobile app
+     * draws card text with, and it is monospaced now, so it no longer suits the
+     * desktop UI. A skin's own font_ui.ttf wins, then the default skin's, then
+     * font1.ttf for skins and installs that have neither.
+     */
+    private static String getUiFontFile(final String preferredDir, final String defaultDir) {
+        for (final String dir : new String[] { preferredDir, defaultDir }) {
+            if (new File(dir + ForgeConstants.UI_FONT_FILE).exists()) {
+                return dir + ForgeConstants.UI_FONT_FILE;
+            }
+        }
+        return preferredDir + ForgeConstants.FONT_FILE;
+    }
+
     private static void addEncodingSymbol(final String key, final FSkinProp skinProp) {
         final String path = ForgeConstants.CACHE_SYMBOLS_DIR + "/" + key.replace("/", "") + ".png";
         getImage(skinProp).save(path, SYMBOL_WIDTH, SYMBOL_HEIGHT);
@@ -1335,7 +1350,7 @@ public class FSkin {
             defaultFontSize = FModel.getPreferences().getPrefInt(FPref.UI_DEFAULT_FONT_SIZE);
         }
         final Font systemFont = GuiUtils.getPreferredFont(FPref.UI_FONT_FAMILY);
-        SkinFont.setBaseFont(systemFont != null ? systemFont : GuiUtils.newFont(preferredDir + ForgeConstants.FONT_FILE));
+        SkinFont.setBaseFont(systemFont != null ? systemFont : GuiUtils.newFont(getUiFontFile(preferredDir, defaultDir)));
 
         // Put various images into map (except sprite and splash).
         // Exceptions handled inside method.
