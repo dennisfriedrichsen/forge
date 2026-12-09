@@ -158,6 +158,7 @@ public final class ForgeConstants {
     public static final String SPRITE_DRAFTRANKS_FILE        = "sprite_draftranks.png";
 
     public static final String FONT_FILE                    = "font1.ttf";
+    public static final String UI_FONT_FILE                 = "font_ui.ttf";
     public static final String SPLASH_BG_FILE               = "bg_splash.png";
     public static final String MATCH_BG_FILE                = "bg_match.jpg";
     public static final String MATCH_BG_DAY_FILE            = "bg_day.jpg";
