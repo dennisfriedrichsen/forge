@@ -891,14 +891,6 @@ public final class GameActionUtil {
             baseMana = abMana.mana(sa);
         }
 
-        if (sa.getSubAbility() != null) {
-            // Mark SAs with subAbilities as undoable. These are generally things like damage, and other stuff
-            // that's hard to track and remove
-            sa.setUndoable(false);
-        } else if (sa.hasParam("Amount") && !StringUtils.isNumeric(sa.getParam("Amount"))) {
-            sa.setUndoable(false);
-        }
-
         final StringBuilder sb = new StringBuilder();
         if (amount <= 0) {
             sb.append("0");

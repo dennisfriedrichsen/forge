@@ -45,8 +45,12 @@ public class ManaEffect extends SpellAbilityEffect {
         final List<Player> tgtPlayers = getDefinedPlayersOrTargeted(sa);
         final Player activator = sa.getActivatingPlayer();
 
-        // Spells are not undoable
-        sa.setUndoable(sa.isAbility() && sa.isUndoable() && tgtPlayers.size() < 2 && !sa.hasParam("ActivationLimit"));
+        // Spells are not undoable, nor are abilities with a sub-ability (things like damage, hard to track and remove)
+        // or a variable amount. This is decided here, on resolution: deciding it while predicting the mana made a
+        // payment preview mark Tolarian Academy as a last-resort source for the real payment that followed.
+        sa.setUndoable(sa.isAbility() && sa.isUndoable() && tgtPlayers.size() < 2 && !sa.hasParam("ActivationLimit")
+                && sa.getSubAbility() == null
+                && (!sa.hasParam("Amount") || StringUtils.isNumeric(sa.getParam("Amount"))));
 
         if (sa.hasParam("Optional") && !activator.getController().confirmAction(sa, null, Localizer.getInstance().getMessage("lblDoYouWantAddMana"), null)) {
             return;
