@@ -243,6 +243,39 @@ public class ComputerUtilManaOrderTest extends SimulationTest {
     }
 
     @Test
+    public void autoPayPreviewDoesNotMakeVariableManaSourceLastResort() {
+        Game game = initAndCreateGame();
+        Player p = game.getPlayers().get(1);
+
+        Card academy = addCard("Tolarian Academy", p);
+        Card tropical = addCard("Tropical Island", p);
+        addCard("Sol Ring", p);
+        addCard("Mox Jet", p);
+        addCard("Mox Emerald", p);
+        addCard("Scroll Rack", p);
+        Card elemental = addCard("Time Elemental", p);
+        Card target = addCard("Serra Angel", p);
+
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, p);
+        game.getAction().checkStateEffects(true);
+
+        SpellAbility sa = elemental.getSpellAbilities().stream()
+                .filter(ab -> ab.isActivatedAbility() && !ab.isManaAbility()).findFirst().orElseThrow();
+        sa.setActivatingPlayer(p);
+        sa.getTargets().add(target);
+        ManaCostBeingPaid cost = new ManaCostBeingPaid(sa.getPayCosts().getTotalMana());
+
+        // the Auto button previews the payment first, then pays
+        AssertJUnit.assertEquals(1, ComputerUtilMana.getManaSourcesToPayCost(new ManaCostBeingPaid(cost), sa, p, false).size());
+        AssertJUnit.assertTrue(ComputerUtilMana.payManaCost(cost, sa, p, false));
+
+        // the preview predicted the Academy's mana; that must not mark it a last-resort source for the real payment
+        AssertJUnit.assertTrue(academy.isTapped());
+        AssertJUnit.assertTrue(tropical.isUntapped());
+        AssertJUnit.assertEquals(0, p.getManaPool().totalMana());
+    }
+
+    @Test
     public void cavernOfSoulsPaysColorlessWhenNoOtherSourceCan() {
         Game game = initAndCreateGame();
         Player p = game.getPlayers().get(1);
