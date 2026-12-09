@@ -23,6 +23,8 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -182,6 +184,7 @@ public class DualCardBox extends FDialog {
         buildLayout(poolLabel, destLabel);
         installAcceptKey();
         installResizeRelayout();
+        installInitialFocus();
         renderPanes();
         if (referenceCard != null) {
             matchUI.setCard(referenceCard);
@@ -311,6 +314,23 @@ public class DualCardBox extends FDialog {
 
     private void accept() {
         setVisible(false);
+    }
+
+    /**
+     * Match DualListBox: start on OK when it can already accept, else on Auto, so Space takes the default.
+     * Without this the filter field gets focus and swallows Space.
+     */
+    private void installInitialFocus() {
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowOpened(final WindowEvent e) {
+                if (okButton.isEnabled()) {
+                    okButton.requestFocusInWindow();
+                } else if (autoButton.isVisible() && autoButton.isEnabled()) {
+                    autoButton.requestFocusInWindow();
+                }
+            }
+        });
     }
 
     /** Force CardArea panes to relayout cards when the dialog is resized. */
