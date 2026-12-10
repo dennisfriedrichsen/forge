@@ -517,6 +517,14 @@ public class FSkin {
      *            int new height
      * @return {@link forge.toolbox.FSkin.SkinImage}
      */
+    /**
+     * Wraps an image that is not part of the skin sprites (e.g. one loaded from res/) so it can be
+     * used wherever a SkinImage is expected, such as an FOptionPane icon.
+     */
+    public static SkinImage getImage(final Image image0) {
+        return new SkinImage(image0);
+    }
+
     public static SkinImage getImage(final FSkinProp s0, int w0, int h0) {
         w0 = (w0 < 1) ? 1 : w0;
         h0 = (h0 < 1) ? 1 : h0;
