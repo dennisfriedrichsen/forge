@@ -587,4 +587,30 @@ public class ComputerUtilManaOrderTest extends SimulationTest {
         assertFalse(steamVents.isTapped(), "did not expect to pay with Steam Vents");
         assertTrue(shelldock.isTapped(), "expected to pay with Shelldock Isle");
     }
+
+    @Test
+    public void landsPayBeforeAManaVault() {
+        Game game = initAndCreateGame();
+        Player p = game.getPlayers().get(1);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, p);
+
+        Card tundra = addCard("Tundra", p);
+        Card library = addCard("Library of Alexandria", p);
+        Card vault = addCard("Mana Vault", p);
+        for (String name : new String[] {"Savannah", "Time Elemental", "Stasis", "Tolarian Academy", "Enlightened Tutor"}) {
+            addCardToZone(name, p, ZoneType.Hand);
+        }
+        Card mine = addCardToZone("Howling Mine", p, ZoneType.Hand);
+        game.getAction().checkStateEffects(true);
+
+        SpellAbility sa = mine.getFirstSpellAbility();
+        sa.setActivatingPlayer(p);
+        ManaCostBeingPaid cost = new ManaCostBeingPaid(sa.getPayCosts().getTotalMana());
+        AssertJUnit.assertTrue(ComputerUtilMana.payManaCost(cost, sa, p, false));
+
+        // Mana Vault doesn't untap on its own and would waste a mana here, so the lands pay
+        assertTrue(tundra.isTapped(), "expected Tundra to pay");
+        assertTrue(library.isTapped(), "expected Library of Alexandria to pay");
+        assertFalse(vault.isTapped(), "did not expect Mana Vault to pay");
+    }
 }

@@ -1197,8 +1197,8 @@ public class ComputerUtilMana {
      * so a held spell stays castable; leaving a colour untapped just to hide information only reorders
      * equally scored sources. Which cards are affordable is decided here, for each shard, so the sources
      * already used count with the mana they really made rather than an estimate.
-     * A source that uses itself up (a spirit guide, a Treasure) or sacrifices another permanent (Ashnod's Altar)
-     * keeps its scored place and does not count as keeping a colour available.
+     * A source that uses itself up (a spirit guide, a Treasure), stays tapped (Mana Vault) or sacrifices another
+     * permanent (Ashnod's Altar) keeps its scored place and does not count as keeping a colour available.
      */
     private static Collection<SpellAbility> sparingSourcesFirst(final Collection<SpellAbility> candidates,
             final Multimap<ManaCostShard, SpellAbility> sourcesForShards, final CardCollectionView hand,
@@ -1275,9 +1275,11 @@ public class ComputerUtilMana {
         return list;
     }
 
+    // a source that doesn't untap in its controller's untap step (Mana Vault) stays tapped once used, much like one that is used up
     private static boolean usesUpSource(final SpellAbility ma) {
         return ComputerUtilCost.isSacrificeSelfCost(ma.getPayCosts()) || ManaSacrifice.isSacrificeMana(ma)
-                || ma.getPayCosts().getCostParts().stream().anyMatch(part -> part instanceof CostExile && part.payCostFromSource());
+                || ma.getPayCosts().getCostParts().stream().anyMatch(part -> part instanceof CostExile && part.payCostFromSource())
+                || ma.getPayCosts().hasTapCost() && !ma.getHostCard().canUntap(ma.getHostCard().getController(), true);
     }
 
     private static int producedColors(final SpellAbility ma, final Player ai) {
