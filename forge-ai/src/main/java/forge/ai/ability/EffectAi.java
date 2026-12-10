@@ -605,6 +605,22 @@ public class EffectAi extends SpellAbilityAi {
             if (canPlay(aiPlayer, sa).willingToPlay()) {
                 return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
             }
+            // a beneficial effect must not fall through to the "harm the opponent" targeting below,
+            // e.g. Harvestguard Alseids triggering outside the AI's own precombat window
+            if ("Pump".equals(sa.getParam("AILogic")) && sa.usesTargeting()) {
+                sa.resetTargets();
+                List<Card> options = CardUtil.getValidCardsToTarget(sa);
+                List<Card> own = CardLists.filterControlledBy(options, aiPlayer);
+                if (!own.isEmpty()) {
+                    sa.getTargets().add(ComputerUtilCard.getBestCreatureAI(own));
+                    return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+                }
+                if (mandatory && !options.isEmpty()) {
+                    sa.getTargets().add(ComputerUtilCard.getWorstCreatureAI(options));
+                    return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+                }
+                return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+            }
         }
 
         // E.g. Nova Pentacle
