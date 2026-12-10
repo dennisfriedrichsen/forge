@@ -1,11 +1,17 @@
 package forge.menus;
 
 import java.awt.Desktop;
+import java.awt.Image;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
+import java.awt.image.BaseMultiResolutionImage;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
+import javax.imageio.ImageIO;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
@@ -16,6 +22,8 @@ import forge.error.ExceptionHandler;
 import forge.localinstance.properties.ForgeConstants;
 import forge.screens.home.welcome.WelcomeWizardDialog;
 import forge.toolbox.FOptionPane;
+import forge.toolbox.FSkin;
+import forge.toolbox.FSkin.SkinImage;
 import forge.util.BuildInfo;
 import forge.util.FileUtil;
 import forge.util.Localizer;
@@ -61,7 +69,37 @@ public final class HelpMenu {
         final Localizer localizer = Localizer.getInstance();
         FOptionPane.showMessageDialog(
                 "Version : " + BuildInfo.getVersionString(),
-                localizer.getMessage("lblAboutForge"));
+                localizer.getMessage("lblAboutForge"),
+                getAppIcon());
+    }
+
+    private static SkinImage appIcon;
+
+    /**
+     * The app icon (same art as the macOS Forge.icns), from res/icons. The @2x file is offered as a
+     * high-resolution variant so it stays sharp on Retina/HiDPI screens. Null if the files are missing,
+     * in which case the About dialog just shows no icon.
+     */
+    private static SkinImage getAppIcon() {
+        if (appIcon == null) {
+            final List<Image> variants = new ArrayList<>();
+            for (final String name : new String[] { "forge-app-icon.png", "forge-app-icon@2x.png" }) {
+                final File file = new File(ForgeConstants.RES_DIR + "icons" + File.separator + name);
+                try {
+                    final BufferedImage image = file.isFile() ? ImageIO.read(file) : null;
+                    if (image != null) {
+                        variants.add(image);
+                    }
+                } catch (final IOException e) {
+                    // fall through: use whatever variants loaded
+                }
+            }
+            if (variants.isEmpty()) {
+                return null;
+            }
+            appIcon = FSkin.getImage(new BaseMultiResolutionImage(variants.toArray(new Image[0])));
+        }
+        return appIcon;
     }
 
     /**
