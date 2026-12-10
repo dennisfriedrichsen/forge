@@ -427,6 +427,7 @@ public final class CEditorConstructed extends CDeckEditor<Deck> {
             cmb.addMakeFoils();
         }
         cmb.addKeyCardToggle();
+        cmb.addDeckFaceToggle();
         cmb.addSetColorID();
     }
 

@@ -72,6 +72,8 @@ public class Deck extends DeckBase implements Iterable<Entry<DeckSection, CardPo
     private boolean includeCardsFromUnspecifiedSet = false;
     private String sleeveArtKey = "";
     private int sleeveArtOffset = DEFAULT_SLEEVE_OFFSET;
+    // The printing chosen to show on this deck's box in the deck chooser, as a card request (Name|SET|art); "" for none
+    private String faceCard = "";
     private transient UnplayableAICards unplayableAI = null;
 
     public Deck() {
@@ -279,6 +281,7 @@ public class Deck extends DeckBase implements Iterable<Entry<DeckSection, CardPo
             result.altCommanders.addAll(this.altCommanders);
         result.sleeveArtKey = this.sleeveArtKey;
         result.sleeveArtOffset = this.sleeveArtOffset;
+        result.faceCard = this.faceCard;
     }
 
     /*
@@ -701,6 +704,67 @@ public class Deck extends DeckBase implements Iterable<Entry<DeckSection, CardPo
     }
     public void setSleeveArtOffset(final int offset) {
         sleeveArtOffset = offset;
+    }
+
+    /** The card request (Name|SET|art) of the card chosen to show on this deck's box, or "" when none was chosen. */
+    public String getFaceCardKey() {
+        //noinspection ConstantValue
+        return faceCard == null ? "" : faceCard; // null when deserializing a Deck saved before this field existed
+    }
+    public void setFaceCardKey(final String key) {
+        faceCard = key == null ? "" : key.trim();
+    }
+    /** Chooses the printing shown on this deck's box; null clears the choice. */
+    public void setFaceCard(final PaperCard card) {
+        setFaceCardKey(card == null ? "" : CardDb.CardRequest.compose(card.getName(), card.getEdition(), card.getArtIndex()));
+    }
+
+    /** Whether this exact printing (name, set and art; foil ignored) is the one chosen to show on the deck's box. */
+    public boolean isFaceCard(final PaperCard card) {
+        if (card == null || getFaceCardKey().isEmpty()) {
+            return false;
+        }
+        final CardDb.CardRequest req = CardDb.CardRequest.fromString(getFaceCardKey());
+        return req != null && card.getName().equals(req.cardName)
+                && card.getEdition().equalsIgnoreCase(StringUtils.defaultString(req.edition))
+                && card.getArtIndex() == Math.max(req.artIndex, IPaperCard.DEFAULT_ART_INDEX);
+    }
+
+    /**
+     * The chosen face card as it is in this deck: the same printing, else the same card from the same set, else any
+     * copy of the card. Null when none was chosen or the card is no longer in the main deck, sideboard or command zone.
+     */
+    public PaperCard getFaceCard() {
+        if (getFaceCardKey().isEmpty()) {
+            return null;
+        }
+        final CardDb.CardRequest req = CardDb.CardRequest.fromString(getFaceCardKey());
+        if (req == null) {
+            return null;
+        }
+        PaperCard sameName = null, sameSet = null;
+        for (final Entry<PaperCard, Integer> e : getAllCardsInASinglePool()) {
+            final PaperCard pc = e.getKey();
+            if (!pc.getName().equals(req.cardName)) {
+                continue;
+            }
+            if (isFaceCard(pc)) {
+                return pc;
+            }
+            if (pc.getEdition().equalsIgnoreCase(StringUtils.defaultString(req.edition))) {
+                sameSet = firstInFaceOrder(sameSet, pc);
+            }
+            sameName = firstInFaceOrder(sameName, pc);
+        }
+        return sameSet != null ? sameSet : sameName;
+    }
+
+    /** Orders printings by name, set and art index, so a pick among equals does not depend on hash order. */
+    public static final Comparator<PaperCard> FACE_ORDER = Comparator.comparing(PaperCard::getName)
+            .thenComparing(PaperCard::getEdition).thenComparingInt(PaperCard::getArtIndex);
+
+    private static PaperCard firstInFaceOrder(final PaperCard current, final PaperCard candidate) {
+        return current == null || FACE_ORDER.compare(candidate, current) < 0 ? candidate : current;
     }
 
     public List<String> getKeyCards() {

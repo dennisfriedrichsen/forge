@@ -340,28 +340,58 @@ public class DeckProxy implements InventoryItem {
         return highestRarity;
     }
 
-    public PaperCard getHighestCMCCard() {
-        PaperCard key = null;
-        Map<PaperCard, Integer> keyCMC = new HashMap<>(64);
+    /**
+     * The card shown on this deck's box in the deck chooser: the face card chosen in the deck editor, else the first
+     * commander, else the first key card in the deck (in key card order), else the card with the highest mana value.
+     */
+    public PaperCard getFaceCard() {
+        return getFaceCard(getDeck());
+    }
 
-        for (final Entry <PaperCard, Integer> pc : getDeck().getAllCardsInASinglePool()) {
-            if (pc.getKey().getRules().getManaCost() != null) {
-                if (pc.getKey().getRules().getType().hasSubtype("Saga") || pc.getKey().getRules().getType().hasSubtype("Class") || CardSplitType.Split.equals(pc.getKey().getRules().getSplitType()))
-                    continue;
-                keyCMC.put(pc.getKey(),pc.getKey().getRules().getManaCost().getCMC());
-            }
+    public static PaperCard getFaceCard(final Deck deck) {
+        if (deck == null) {
+            return null;
         }
-
-        if (!keyCMC.isEmpty()) {
-            int max = Collections.max(keyCMC.values());
-            //get any max cmc
-            for (Entry<PaperCard, Integer> entry : keyCMC.entrySet()) {
-                if (entry.getValue()==max) {
-                    return entry.getKey();
+        final PaperCard chosen = deck.getFaceCard();
+        if (chosen != null) {
+            return chosen;
+        }
+        if (!deck.getCommanders().isEmpty()) {
+            return deck.getCommanders().get(0);
+        }
+        final CardPool cards = deck.getAllCardsInASinglePool();
+        for (final String keyCard : deck.getKeyCards()) {
+            PaperCard found = null;
+            for (final Entry<PaperCard, Integer> pc : cards) {
+                if (pc.getKey().getName().equals(keyCard)
+                        && (found == null || Deck.FACE_ORDER.compare(pc.getKey(), found) < 0)) {
+                    found = pc.getKey();
                 }
             }
+            if (found != null) {
+                return found;
+            }
         }
-        return key;
+        return getHighestCMCCard(deck);
+    }
+
+    /** The card with the highest mana value (no Sagas, Classes or split cards); ties go to the first in name order. */
+    public static PaperCard getHighestCMCCard(final Deck deck) {
+        PaperCard best = null;
+        int bestCMC = Integer.MIN_VALUE;
+        for (final Entry<PaperCard, Integer> pc : deck.getAllCardsInASinglePool()) {
+            final CardRules rules = pc.getKey().getRules();
+            if (rules.getManaCost() == null || rules.getType().hasSubtype("Saga") || rules.getType().hasSubtype("Class")
+                    || CardSplitType.Split.equals(rules.getSplitType())) {
+                continue;
+            }
+            final int cmc = rules.getManaCost().getCMC();
+            if (cmc > bestCMC || cmc == bestCMC && Deck.FACE_ORDER.compare(pc.getKey(), best) < 0) {
+                best = pc.getKey();
+                bestCMC = cmc;
+            }
+        }
+        return best;
     }
 
     public static String getEventTag(Deck deck, String key) {

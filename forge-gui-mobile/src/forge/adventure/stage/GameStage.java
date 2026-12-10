@@ -366,7 +366,7 @@ public abstract class GameStage extends Stage {
         dialog.getButtonTable().clear();
         dialog.clearListeners();
         DeckProxy dp = new DeckProxy(deck, "Constructed", GameType.Constructed, null);
-        FImageComplex cardArt = CardRenderer.getCardArt(dp.getHighestCMCCard());
+        FImageComplex cardArt = CardRenderer.getCardArt(dp.getFaceCard());
         if (cardArt != null && cardArt.getTextureRegion() != null) {
             TextureRegion textureRegion = cardArt.getTextureRegion();
             if (CardImageRenderer.forgeArt == cardArt)
