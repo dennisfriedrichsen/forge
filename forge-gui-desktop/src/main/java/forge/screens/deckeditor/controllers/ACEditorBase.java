@@ -580,6 +580,29 @@ public abstract class ACEditorBase<TItem extends InventoryItem, TModel extends D
             }, true, true);
         }
         
+        /**
+         * Add context menu entry for choosing the selected printing as the card shown on the deck's box in the deck
+         * chooser, or for clearing that choice when it is already the face card
+         */
+        public void addDeckFaceToggle() {
+            final ItemManager im = getItemManager();
+            if (im == null || im.getSelectedItems().size() != 1) { return; }
+
+            final PaperCard selectedCard = ((CardManager) im).getSelectedItem();
+            if (selectedCard == null) { return; }
+
+            final Deck currentDeck = (Deck) CDeckEditorUI.SINGLETON_INSTANCE.getCurrentEditorController().getDeckController().getModel();
+            // only cards in the main deck, sideboard or command zone can be shown on the box
+            if (currentDeck == null || !currentDeck.getAllCardsInASinglePool().contains(selectedCard)) { return; }
+
+            final boolean isFace = currentDeck.isFaceCard(selectedCard);
+            final String label = localizer.getMessage(isFace ? "lblClearDeckFace" : "lblSetDeckFace");
+            GuiUtils.addMenuItem(menu, label, null, () -> {
+                currentDeck.setFaceCard(isFace ? null : selectedCard);
+                CDeckEditorUI.SINGLETON_INSTANCE.getCurrentEditorController().getDeckController().notifyModelChanged();
+            }, true, true);
+        }
+
         private boolean isCardKeyCard(final Deck deck, final PaperCard card) {
             return deck.isKeyCard(card.getName());
         }

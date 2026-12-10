@@ -48,6 +48,7 @@ public class DeckFileHeader {
     public static final String ALT_COMMANDERS = "AltCommanders";
     public static final String SLEEVE_ART = "SleeveArt";
     public static final String SLEEVE_OFFSET = "SleeveOffset";
+    public static final String FACE_CARD = "FaceCard";
 
     /** The Constant COMMENT. */
     public static final String COMMENT = "Comment";
@@ -73,6 +74,7 @@ public class DeckFileHeader {
 
     private final String sleeveArtKey;
     private final int sleeveArtOffset;
+    private final String faceCard;
 
     public boolean isIntendedForAi() {
         return intendedForAi;
@@ -92,6 +94,7 @@ public class DeckFileHeader {
         this.aiHints = kvPairs.get(DeckFileHeader.AI_HINTS);
         this.sleeveArtKey = kvPairs.get(DeckFileHeader.SLEEVE_ART);
         this.sleeveArtOffset = kvPairs.getInt(DeckFileHeader.SLEEVE_OFFSET, Deck.DEFAULT_SLEEVE_OFFSET);
+        this.faceCard = kvPairs.get(DeckFileHeader.FACE_CARD);
 
         this.tags = new TreeSet<>();
         
@@ -175,6 +178,10 @@ public class DeckFileHeader {
 
     public final List<String> getAltCommanders() {
         return altCommanders;
+    }
+
+    public final String getFaceCard() {
+        return faceCard;
     }
 
     public final String getSleeveArtKey() {

@@ -71,6 +71,9 @@ public class DeckSerializer {
         if (!d.getAltCommanders().isEmpty()) {
             out.add(TextUtil.concatNoSpace(DeckFileHeader.ALT_COMMANDERS, "=", StringUtils.join(d.getAltCommanders(), ";")));
         }
+        if (!d.getFaceCardKey().isEmpty()) {
+            out.add(TextUtil.concatNoSpace(DeckFileHeader.FACE_CARD, "=", d.getFaceCardKey()));
+        }
         if (!d.getSleeveArtKey().isEmpty()) {
             out.add(TextUtil.concatNoSpace(DeckFileHeader.SLEEVE_ART, "=", d.getSleeveArtKey()));
             if (d.getSleeveArtOffset() != Deck.DEFAULT_SLEEVE_OFFSET) {
@@ -128,6 +131,7 @@ public class DeckSerializer {
         }
         d.setSleeveArtKey(dh.getSleeveArtKey());
         d.setSleeveArtOffset(dh.getSleeveArtOffset());
+        d.setFaceCardKey(dh.getFaceCard());
         d.setDeferredSections(sections);
         return d;
     }

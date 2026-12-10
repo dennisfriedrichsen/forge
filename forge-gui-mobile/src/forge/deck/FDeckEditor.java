@@ -2240,6 +2240,16 @@ public class FDeckEditor extends TabPageScreen<FDeckEditor> {
                 menu.addItem(new FMenuItem(keyCardLabel, Forge.hdbuttons ? FSkinImage.HDPREFERENCE : FSkinImage.SETTINGS, e -> {
                     toggleCardKeyCard(currentDeck, card, isKeyCard);
                 }));
+
+                // only cards in the main deck, sideboard or command zone can be shown on the deck's box
+                if (currentDeck.getAllCardsInASinglePool().contains(card)) {
+                    boolean isFace = currentDeck.isFaceCard(card);
+                    String faceLabel = Forge.getLocalizer().getMessage(isFace ? "lblClearDeckFace" : "lblSetDeckFace");
+                    menu.addItem(new FMenuItem(faceLabel, Forge.hdbuttons ? FSkinImage.HDPREFERENCE : FSkinImage.SETTINGS, e -> {
+                        currentDeck.setFaceCard(isFace ? null : card);
+                        parentScreen.getDeckController().notifyModelChanged();
+                    }));
+                }
             }
 
             int markedColorCount = card.getRules().getSetColorID();

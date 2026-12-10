@@ -51,7 +51,6 @@ import forge.card.CardRenderer;
 import forge.card.CardSplitType;
 import forge.deck.DeckFormat;
 import forge.deck.DeckProxy;
-import forge.game.GameType;
 import forge.game.card.CardView;
 import forge.gui.FThreads;
 import forge.gui.GuiBase;
@@ -499,10 +498,7 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
                     break;
                 }
                 if (isDeckReward()) {
-                    List<PaperCard> commanders = reward.getDeck().getCommanders();
-                    deckCover = commanders.isEmpty()
-                            ? new DeckProxy(reward.getDeck(), "Constructed", GameType.Constructed, null).getHighestCMCCard()
-                            : commanders.get(0);
+                    deckCover = DeckProxy.getFaceCard(reward.getDeck());
                     renderDeckReward();
                     needsToBeDisposed = true;
                     break;
