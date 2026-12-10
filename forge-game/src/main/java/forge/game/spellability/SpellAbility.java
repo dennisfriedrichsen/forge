@@ -2448,7 +2448,8 @@ public abstract class SpellAbility extends CardTraitBase implements ISpellAbilit
                 score += 3;
             }
             if (costPart instanceof CostTap && !getHostCard().canUntap(getActivatingPlayer(), true)) {
-                score += 10;
+                // stays tapped for turns (Mana Vault): worse than giving up a non-mana ability for one turn
+                score += 20;
             }
             if (costPart instanceof CostSacrifice && !costPart.payCostFromSource()) {
                 // Need to sacrifice "something else". Since we lose that something else, add a large sum since the AI
