@@ -63,12 +63,16 @@ fi
 # Release notes: PRs merged into forge-dennis since the previous release, then the full list
 prev_tag=$(git tag -l 'v*-dennis.*' --sort=-creatordate | head -1)
 prs=$(gh pr list --repo "$repo_slug" --base "$branch" --state merged --limit 500 \
-    --json number,title,mergedAt --jq 'sort_by(.number) | .[] | "\(.mergedAt)\t- \(.title) (#\(.number))"')
-since=""
-if [[ -n "$prev_tag" ]]; then
-    since=$(git log -1 --format=%cI "$prev_tag")
-fi
-new_prs=$(awk -F'\t' -v since="$since" 'since == "" || $1 > since { print $2 }' <<<"$prs")
+    --json number,title,mergeCommit --jq 'sort_by(.number) | .[] | "\(.mergeCommit.oid)\t- \(.title) (#\(.number))"')
+# A PR is new if its merge commit isn't already in the previous release. Comparing timestamps instead
+# misses by a second: a merge commit is dated just before GitHub's mergedAt for the same PR.
+new_prs=""
+while IFS=$'\t' read -r oid line; do
+    if [[ -z "$prev_tag" ]] || ! git merge-base --is-ancestor "$oid" "$prev_tag" 2>/dev/null; then
+        new_prs+="$line"$'\n'
+    fi
+done <<<"$prs"
+new_prs=${new_prs%$'\n'}
 all_prs=$(cut -f2 <<<"$prs")
 
 work=$(mktemp -d)
