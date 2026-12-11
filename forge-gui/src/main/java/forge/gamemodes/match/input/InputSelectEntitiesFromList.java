@@ -116,10 +116,33 @@ public class InputSelectEntitiesFromList<T extends GameEntity> extends InputSele
         if (entityWasSelected) {
             selected.remove(c);
         } else {
+            // A single pick swaps rather than adds, so a preselected choice can be changed
+            if (max == 1) {
+                selected.clear();
+            }
             selected.add((T)c);
         }
 
         return true;
+    }
+
+    /** Starts with the first valid choice selected, so OK confirms it straight away. */
+    @SuppressWarnings("unchecked")
+    public void preselectFirst() {
+        if (!selected.isEmpty() || validChoices.isEmpty()) {
+            return;
+        }
+        T first = validChoices.get(0);
+        // Choices often come sorted by name; take the first in zone order, as the zone window shows them
+        if (first instanceof Card c && c.getZone() != null) {
+            for (final Card zoneCard : c.getZone().getCards()) {
+                if (validChoices.contains(zoneCard)) {
+                    first = (T) zoneCard;
+                    break;
+                }
+            }
+        }
+        selected.add(first);
     }
 
     // might re-define later
