@@ -42,9 +42,10 @@ mvn -pl forge-gui-desktop -am test -Dtest=ReplacementHandlerTest -Dsurefire.fail
 - macOS app bundle: `-P osx` instead of `-P windows-linux`.
 - `forge-gui-ios` is not in the default reactor; see `forge-gui-ios/CLAUDE.md`.
 - Tests use TestNG. Most are under `forge-gui-desktop/src/test`, including engine and AI tests.
-- Run desktop with main class `forge.view.Main` (module `forge-gui-desktop`), mobile with `forge.app.Main`
-  (module `forge-gui-mobile-dev`), working directory set to the module. Developer Mode in Preferences
-  helps set up game states to check a change.
+- Run a client with `tools/run-dev.sh desktop` or `tools/run-dev.sh mobile` (desktop also takes
+  `puzzle /abs/path.pzl` to open straight into a puzzle). Don't hand-roll `java -cp ... forge.view.Main`:
+  without the `--add-opens` flags the script passes, startup crashes on Java 17+. Developer Mode in
+  Preferences helps set up game states to check a change.
 - Developer docs live in `docs/` (mirrored to the wiki): `docs/Development/`, `docs/Card-scripting-API/`,
   `docs/Adventure/`.
 
