@@ -2,7 +2,7 @@
 
 The mobile UI, shared by Android (`forge-gui-android`), iOS (`forge-gui-ios`) and the desktop dev
 launcher (`forge-gui-mobile-dev`, main class `forge.app.Main`). Run it through the dev launcher to
-try a change without a device.
+try a change without a device: `tools/run-dev.sh mobile`.
 
 ## Layout
 
