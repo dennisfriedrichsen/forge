@@ -605,9 +605,11 @@ public class EffectAi extends SpellAbilityAi {
             if (canPlay(aiPlayer, sa).willingToPlay()) {
                 return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
             }
-            // a beneficial effect must not fall through to the "harm the opponent" targeting below,
-            // e.g. Harvestguard Alseids triggering outside the AI's own precombat window
+            // beneficial effect: don't fall through to the harmful-effect targeting below
             if ("Pump".equals(sa.getParam("AILogic")) && sa.usesTargeting()) {
+                if (!mandatory) {
+                    return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+                }
                 sa.resetTargets();
                 List<Card> options = CardUtil.getValidCardsToTarget(sa);
                 List<Card> own = CardLists.filterControlledBy(options, aiPlayer);
@@ -615,7 +617,7 @@ public class EffectAi extends SpellAbilityAi {
                     sa.getTargets().add(ComputerUtilCard.getBestCreatureAI(own));
                     return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
                 }
-                if (mandatory && !options.isEmpty()) {
+                if (!options.isEmpty()) {
                     sa.getTargets().add(ComputerUtilCard.getWorstCreatureAI(options));
                     return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
                 }
