@@ -18,7 +18,6 @@
 package forge.screens.match.controllers;
 
 import java.awt.Component;
-import java.awt.Dialog;
 import java.awt.Window;
 import java.awt.event.ActionListener;
 import java.awt.event.FocusAdapter;
@@ -26,13 +25,13 @@ import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 
 import javax.swing.JButton;
+import javax.swing.SwingUtilities;
 
 import forge.game.GameView;
 import forge.game.card.CardView;
+import forge.gui.FNetOverlay;
 import forge.gui.FThreads;
 import forge.gui.framework.ICDoc;
 import forge.gui.framework.SDisplayUtil;
@@ -67,30 +66,20 @@ public class CPrompt implements ICDoc {
     private final ActionListener actCancel = evt -> selectButtonCancel();
     private final ActionListener actOK = evt -> selectButtonOk();
 
-    private final WindowAdapter focusOKButtonOnDialogClose = new WindowAdapter() {
-        @Override
-        public void windowClosed(WindowEvent evt) {
-            view.getBtnOK().requestFocusInWindow();
-        }
-    };
+    private Component pendingFocus = null;
 
-    private final PropertyChangeListener focusOnEnable = new PropertyChangeListener() {
+    // A focus request is lost while another window (a dialog, a zone window, another app) is active,
+    // so retry it when ours is activated again.
+    private final WindowAdapter retryFocusOnActivation = new WindowAdapter() {
         @Override
-        public void propertyChange(PropertyChangeEvent evt) {
-            if (lastFocusedButton == null || lastFocusedButton == view.getBtnOK()) {
-                // Attempt to resolve sporadic button focus issues when dialogs are shown.
-                Dialog activeDialog = getActiveDialog(true);
-                if (activeDialog != null) {
-                    // If this dialog already has our listener, remove it
-                    activeDialog.removeWindowListener(focusOKButtonOnDialogClose);
-                    activeDialog.addWindowListener(focusOKButtonOnDialogClose);
-                }
-
-                // Focus the OK button when it becomes enabled
-                boolean isEnabled = (Boolean) evt.getNewValue();
-                if (isEnabled) {
-                    view.getBtnOK().requestFocusInWindow();
-                }
+        public void windowGainedFocus(final WindowEvent e) {
+            if (pendingFocus == null || !pendingFocus.isShowing()) {
+                pendingFocus = null;
+                e.getWindow().removeWindowFocusListener(this);
+                return;
+            }
+            if (pendingFocus.isEnabled() && pendingFocus.isFocusable() && !chatHasFocus()) {
+                pendingFocus.requestFocusInWindow();
             }
         }
     };
@@ -102,6 +91,9 @@ public class CPrompt implements ICDoc {
                 // only record focus changes when we're showing -- otherwise it is due to a tab visibility change
                 lastFocusedButton = e.getComponent();
             }
+            if (e.getComponent() == pendingFocus) {
+                clearPendingFocus();
+            }
         }
     };
 
@@ -111,10 +103,6 @@ public class CPrompt implements ICDoc {
         button.addActionListener(onClick);
         button.removeFocusListener(onFocus);
         button.addFocusListener(onFocus);
-        if (button == view.getBtnOK()) {
-            button.removePropertyChangeListener("enabled", focusOnEnable);
-            button.addPropertyChangeListener("enabled", focusOnEnable);
-        }
     }
 
     @Override
@@ -123,17 +111,32 @@ public class CPrompt implements ICDoc {
         _initButton(view.getBtnOK(), actOK);
     }
 
-    private static Dialog getActiveDialog(boolean modalOnly)
-    {
-        Window[] windows = Window.getWindows();
-        if (windows != null) {
-            for (Window w : windows) {
-                if (w.isShowing() && w instanceof Dialog && (!modalOnly || ((Dialog)w).isModal())) {
-                    return (Dialog)w;
-                }
-            }
+    /** Gives focus to the prompt's default button, retrying once our window is active if it isn't now. */
+    public void focusButton(final Component button) {
+        clearPendingFocus();
+        if (button == null || button.isFocusOwner() || chatHasFocus()) {
+            return;
         }
-        return null;
+        final Window window = SwingUtilities.getWindowAncestor(button);
+        if (window != null) {
+            pendingFocus = button;
+            window.addWindowFocusListener(retryFocusOnActivation);
+        }
+        button.requestFocus();
+    }
+
+    private void clearPendingFocus() {
+        if (pendingFocus != null) {
+            final Window window = SwingUtilities.getWindowAncestor(pendingFocus);
+            if (window != null) {
+                window.removeWindowFocusListener(retryFocusOnActivation);
+            }
+            pendingFocus = null;
+        }
+    }
+
+    private static boolean chatHasFocus() {
+        return FNetOverlay.SINGLETON_INSTANCE.getTxtInput().hasFocus();
     }
 
     private void selectButtonOk() {
