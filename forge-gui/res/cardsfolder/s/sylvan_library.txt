@@ -5,7 +5,7 @@ T:Mode$ Phase | Phase$ Draw | ValidPlayer$ You | TriggerZones$ Battlefield | Exe
 SVar:TrigDraw:AB$ Repeat | Cost$ Draw<2/You> | RepeatSubAbility$ DBResetGoBack | RepeatCheckSVar$ GoBack | RepeatSVarCompare$ EQ1 | SubAbility$ DBReturn
 SVar:DBResetGoBack:DB$ StoreSVar | SVar$ GoBack | Type$ Number | Expression$ 0 | SubAbility$ DBChoose
 SVar:DBChoose:DB$ ChooseCard | Defined$ You | ChoiceZone$ Hand | Choices$ Card.YouOwn+DrawnThisTurn | Amount$ X | MinAmount$ 0 | ChoiceTitle$ Choose up to two cards drawn this turn to put on top of your library. You pay 4 life for each of the two you keep. | AILogic$ WorstCard | SubAbility$ DBConfirmKeep
-SVar:DBConfirmKeep:DB$ StoreSVar | SVar$ GoBack | Type$ Number | Expression$ 1 | UnlessCost$ PayLife<LifeCost> | UnlessPayer$ You | UnlessDefaultNo$ True | ConditionCheckSVar$ Kept | ConditionSVarCompare$ GE1 | StackDescription$ None
+SVar:DBConfirmKeep:DB$ StoreSVar | SVar$ GoBack | Type$ Number | Expression$ 1 | UnlessCost$ PayLife<LifeCost> | UnlessPayer$ You | ConditionCheckSVar$ Kept | ConditionSVarCompare$ GE1 | StackDescription$ None
 SVar:DBReturn:DB$ ChangeZone | Defined$ ChosenCard | Origin$ Hand | Destination$ Library | LibraryPosition$ 0 | Reorder$ True | SubAbility$ DBCleanup
 SVar:DBCleanup:DB$ Cleanup | ClearChosenCard$ True
 SVar:X:Count$ValidHand Card.YouOwn+DrawnThisTurn/LimitMax.2

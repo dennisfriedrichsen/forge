@@ -27,7 +27,7 @@ import forge.util.collect.FCollectionView;
 
 /**
  * Sylvan Library asks once which drawn cards to put back. If that keeps any of the two chosen cards, it asks once
- * whether to pay 4 life for each, defaulting to No; declining goes back to the choice.
+ * whether to pay 4 life for each; declining goes back to the choice.
  */
 public class SylvanLibraryTest extends AITest {
 
@@ -40,7 +40,6 @@ public class SylvanLibraryTest extends AITest {
         private final boolean[] confirms;
         int rounds;
         final List<String> questions = new ArrayList<>();
-        boolean defaultNo = true;
         int orderPrompts;
 
         Scripted(final Game game, final Player p, final int[] picks, final boolean[] confirms) {
@@ -80,7 +79,6 @@ public class SylvanLibraryTest extends AITest {
 
         @Override
         public boolean confirmPayment(final CostPart costPart, final String question, final SpellAbility sa) {
-            defaultNo &= sa.hasParam("UnlessDefaultNo");
             questions.add(question);
             return confirms[questions.size() - 1];
         }
@@ -99,7 +97,6 @@ public class SylvanLibraryTest extends AITest {
         assertTrue(library.getChosenCards().isEmpty(), "chosen cards are cleaned up");
         assertEquals(controller.rounds, picks.length, "number of times the choice was asked");
         assertEquals(controller.questions.size(), confirms.length, "number of payment prompts");
-        assertTrue(controller.defaultNo, "the payment prompt defaults to No");
         return controller;
     }
 

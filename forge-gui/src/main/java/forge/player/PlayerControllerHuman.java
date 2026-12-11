@@ -2287,7 +2287,6 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             }
             return confirmPaymentShowing(sa, message, targeted);
         }
-        final boolean defaultIsYes = !sa.hasParam("UnlessDefaultNo");
         if (getGui().isLibgdxPort()) {
             CardView cardView = sa.getCardView();
             try {
@@ -2302,9 +2301,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 //prevent NPE when overriding the cardView, the getPaperCardFromImageKey can return null making the GUI freeze, reset the view if error happens
                 cardView = sa.getCardView();
             }
-            return getGui().confirm(cardView, question.replaceAll("\n", " "), defaultIsYes, InputConfirm.defaultOptions);
+            return getGui().confirm(cardView, question.replaceAll("\n", " "));
         }
-        final boolean result = InputConfirm.confirm(this, sa, question, defaultIsYes, InputConfirm.defaultOptions);
+        final boolean result = InputConfirm.confirm(this, sa, question);
         if (result) {
             macros().addRememberedAction(new PayCostAction(sa.getCardView()));
         }
