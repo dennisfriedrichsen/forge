@@ -114,7 +114,7 @@ public class CPrompt implements ICDoc {
     /** Gives focus to the prompt's default button, retrying once our window is active if it isn't now. */
     public void focusButton(final Component button) {
         clearPendingFocus();
-        if (button == null || button.isFocusOwner() || chatHasFocus()) {
+        if (button == null || chatHasFocus()) {
             return;
         }
         final Window window = SwingUtilities.getWindowAncestor(button);
