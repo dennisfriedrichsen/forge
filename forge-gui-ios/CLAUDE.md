@@ -18,7 +18,7 @@ the shared Java code run on iOS. Full write-up: `docs/Development/iOS-Builds.md`
 Install the shared modules from the repo root, then run the pipeline from `forge-gui-ios/`:
 
 ```bash
-mvn clean install -pl forge-core,forge-game,forge-gui,forge-gui-mobile,forge-ai -DskipTests   # repo root
+mvn clean install -pl .,forge-core,forge-game,forge-gui,forge-gui-mobile,forge-ai -DskipTests   # repo root
 pipeline/ios-pipeline.sh classpath   # downgrade + bridge into tmp/ios-m2, prints the audit report
 pipeline/ios-pipeline.sh sim         # build, install and launch on the simulator
 pipeline/ios-pipeline.sh device      # build, sign and install on a device
