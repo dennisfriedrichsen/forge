@@ -116,10 +116,21 @@ public class InputSelectEntitiesFromList<T extends GameEntity> extends InputSele
         if (entityWasSelected) {
             selected.remove(c);
         } else {
+            // A single pick swaps rather than adds, so a preselected choice can be changed
+            if (max == 1) {
+                selected.clear();
+            }
             selected.add((T)c);
         }
 
         return true;
+    }
+
+    /** Starts with the first valid choice selected, so OK confirms it straight away. */
+    public void preselectFirst() {
+        if (selected.isEmpty() && !validChoices.isEmpty()) {
+            selected.add(validChoices.get(0));
+        }
     }
 
     // might re-define later

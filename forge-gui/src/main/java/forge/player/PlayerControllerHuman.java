@@ -614,6 +614,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             final InputSelectEntitiesFromList<T> input = new InputSelectEntitiesFromList<>(this, 1, 1,
                     optionList, sa);
             input.setCancelAllowed(isOptional);
+            if (!isOptional) {
+                input.preselectFirst();
+            }
             input.setMessage(MessageUtil.formatMessage(title, player, targetedPlayer));
             input.showAndWait();
             endTempShowCards();
