@@ -2,7 +2,7 @@
 # ios-pipeline.sh — build unmodified upstream Forge for iOS (MobiVM).
 #
 # Typical merge workflow:
-#   git pull && mvn clean install -pl forge-core,forge-game,forge-gui,forge-gui-mobile,forge-ai -DskipTests
+#   git pull && mvn clean install -pl .,forge-core,forge-game,forge-gui,forge-gui-mobile,forge-ai -DskipTests
 #   pipeline/ios-pipeline.sh classpath   # check the audit report it prints
 #   pipeline/ios-pipeline.sh sim         # or: device
 #
@@ -108,6 +108,10 @@ if [ ! -f "$PROPS" ]; then
     sed "s/@APP_ID@/$APP_ID/" "$ROOT/forge-gui-ios/robovm.properties.template" > "$PROPS"
     echo "generated $PROPS for $APP_ID"
 fi
+# re-stamped every run so an existing robovm.properties follows the pom
+APP_VERSION="$(grep -A1 '<versionCode>' "$ROOT/pom.xml" | grep -o '[0-9.]*' | head -1)"
+sed "s/^app\.version=.*/app.version=$APP_VERSION/" "$PROPS" > "$PROPS.tmp" \
+    && mv -f "$PROPS.tmp" "$PROPS"
 APP_ID="${APP_ID:-$(sed -n 's/^app\.id=//p' "$PROPS")}"
 APP_EXEC="${APP_EXEC:-$(sed -n 's/^app\.executable=//p' "$PROPS")}"
 
@@ -230,7 +234,7 @@ bootstrap() {
 # ------------------------------------------------------------- transform all
 classpath() {
     echo "=== [1/8] resolve classpath + fix \${revision} poms ==="
-    VERSION="$(grep -A1 '<versionCode>' "$ROOT/pom.xml" | grep -o '[0-9.]*')-SNAPSHOT"
+    VERSION="$APP_VERSION-SNAPSHOT"
     # portable in-place sed: GNU (Linux/CI) uses -i, BSD (macOS) uses -i ''
     if sed --version >/dev/null 2>&1; then SEDI=(sed -i); else SEDI=(sed -i ''); fi
     find "$M2/forge" -name "*.pom" -exec "${SEDI[@]}" "s/\\\${revision}/$VERSION/g" {} \;
@@ -389,6 +393,10 @@ build_oslog() { # <device|sim>  -> (over)writes $OSLOG_LIB with that flavor
 }
 
 prep_build() {
+    if [ ! -f "$CP_FILE" ] || ! ls "$WORK"/out/*.jar >/dev/null 2>&1; then
+        echo "ERROR: no transformed classpath in $JV. Run 'pipeline/ios-pipeline.sh classpath' first." >&2
+        exit 1
+    fi
     if [ "${SKIP_CACHE_CLEAR:-0}" != "1" ]; then
         rm -rf ~/.robovm/cache
     fi

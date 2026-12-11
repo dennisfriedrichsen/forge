@@ -16,7 +16,7 @@ on every merge, this pipeline transforms the **built jars**:
 
 ```bash
 # after every upstream merge / module rebuild:
-mvn clean install -pl forge-core,forge-game,forge-gui,forge-gui-mobile,forge-ai -DskipTests
+mvn clean install -pl .,forge-core,forge-game,forge-gui,forge-gui-mobile,forge-ai -DskipTests
 pipeline/ios-pipeline.sh classpath     # transform -> tmp/ios-m2, prints audit
 pipeline/ios-pipeline.sh sim           # build + install + launch simulator
 pipeline/ios-pipeline.sh device        # build + sign + install to iPad
