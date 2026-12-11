@@ -2456,8 +2456,6 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         String prompt = null;
         if (sa.isKeyword(Keyword.ECHO)) {
             prompt = Localizer.getInstance().getMessage("lblPayEcho");
-        } else if (sa.isKeyword(Keyword.CUMULATIVE_UPKEEP)) {
-            prompt = "Cumulative upkeep for " + sa.getHostCard();
         }
         return PlaySpellAbility.payCostDuringAbilityResolve(this, player, cost, sa, prompt);
     }

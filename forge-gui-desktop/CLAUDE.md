@@ -1,6 +1,8 @@
 # forge-gui-desktop: Swing client
 
-Main class `forge.view.Main`. Run it with the module folder as the working directory.
+Main class `forge.view.Main`. Run it with `tools/run-dev.sh desktop [args]`, which builds this
+checkout and passes the `--add-opens` flags the packaged launchers use; startup crashes without them.
+`puzzle /abs/path.pzl` opens straight into a puzzle (format: `forge-gui/res/puzzle/*.pzl`).
 
 ## Layout
 

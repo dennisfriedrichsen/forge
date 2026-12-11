@@ -407,9 +407,8 @@ public class PlaySpellAbility {
             throw new RuntimeException("GameActionUtil.payCostDuringAbilityResolve - The remaining payment type is not Mana.");
         }
 
-        if (prompt == null) {
-            String promptCurrent = current == null ? "" : Localizer.getInstance().getMessage("lblCurrentCard") + ": " + current;
-            prompt = source + "\n" + promptCurrent;
+        if (prompt == null && current != null) {
+            prompt = Localizer.getInstance().getMessage("lblCurrentCard") + ": " + current;
         }
 
         // a declined payment must only refund the mana abilities activated for it

@@ -84,8 +84,19 @@ public class InputPayManaOfCostPayment extends InputPayMana {
             if (saPaidFor.isSpell()) {
                 msg.append(saPaidFor.getStackDescription().replace("(Targeting ERROR)", "")).append("\n\n");
             } else {
-                msg.append(saPaidFor.getHostCard()).append(" - ").append(saPaidFor.toString()).append("\n\n");
+                msg.append(saPaidFor.getHostCard());
+                String desc = saPaidFor.toString().trim();
+                // a triggered ability's effects carry no text of their own
+                if (desc.isEmpty() && saPaidFor.isTrigger()) {
+                    desc = saPaidFor.getTrigger().toString();
+                }
+                if (!desc.isEmpty()) {
+                    msg.append(" - ").append(desc);
+                }
+                msg.append("\n\n");
             }
+        } else if (this.effect && messagePrefix == null) {
+            msg.append(saPaidFor.getHostCard()).append("\n\n");
         }
         msg.append(localizer.getMessage("lblPayManaCost")).append(" ").append(displayMana);
         if (this.phyLifeToLose > 0) {
