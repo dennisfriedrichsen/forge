@@ -352,6 +352,16 @@ public final class CMatchUI
     public boolean isInputButtonEnabled() {
         return view.getBtnOK().isEnabled() || view.getBtnCancel().isEnabled();
     }
+    /** Clicks the prompt's default button (the enabled one allowed to take focus); false if there is none. */
+    public boolean clickDefaultInputButton() {
+        for (final FButton btn : new FButton[] { view.getBtnOK(), view.getBtnCancel() }) {
+            if (btn.isEnabled() && btn.isFocusable()) {
+                btn.doClick();
+                return true;
+            }
+        }
+        return false;
+    }
     public CStack getCStack() {
         return cStack;
     }
