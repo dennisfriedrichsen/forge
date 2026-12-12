@@ -1467,8 +1467,9 @@ public final class FlatMonteCarloPicker {
             if (own == null || own == hostile) {
                 continue;
             }
-            if (api == ApiType.Untap && e instanceof Card && !((Card) e).isTapped()) {
-                continue; // an untap is for something that is tapped
+            if (api == ApiType.Untap && e instanceof Card
+                    && (!((Card) e).isTapped() || forge.ai.ability.UntapAi.untapsBack(ts, (Card) e))) {
+                continue; // an untap is for something that is tapped, and not one that would only untap this in turn
             }
             final int rank = targetRank(player, e);
             if (rank > bestRank) {
