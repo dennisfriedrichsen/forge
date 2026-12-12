@@ -167,8 +167,8 @@ public class VAutoYieldsAndTriggers extends FDialog {
         x += BUTTON_WIDTH + PADDING;
         add(btnRemove, x, y, BUTTON_WIDTH, BUTTON_HEIGHT);
 
-        this.pack();
-        this.setSize(width, getHeight());
+        // Not pack(): it creates the native window, and on macOS a setSize() after it can be lost.
+        this.setSize(width, getPreferredSize().height);
     }
 
     private void applyFilter() {

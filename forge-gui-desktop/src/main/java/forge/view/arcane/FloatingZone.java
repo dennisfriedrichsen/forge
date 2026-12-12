@@ -766,6 +766,16 @@ public class FloatingZone extends FloatingCardArea {
                 fz.assignOwnHotkeyDigits(!ctrlHeld);
             }
         }
+        // Space in an empty filter presses the prompt's default button: the filter can grab focus
+        // before the prompt enables its buttons, and a leading space never helps a name filter.
+        if (e.getID() == KeyEvent.KEY_TYPED && e.getKeyChar() == ' ' && e.getModifiersEx() == 0) {
+            for (final FloatingZone fz : new ArrayList<>(floatingAreas.values())) {
+                if (fz.isVisible() && fz.searchField.isFocusOwner() && fz.searchField.getText().isEmpty()) {
+                    return fz.getMatchUI().clickDefaultInputButton();
+                }
+            }
+            return false;
+        }
         if (e.getID() != KeyEvent.KEY_PRESSED) return false;
         // Esc with focused, non-empty search field clears the filter instead of closing the window.
         if (e.getKeyCode() == KeyEvent.VK_ESCAPE && !e.isControlDown() && !e.isAltDown() && !e.isMetaDown()) {
