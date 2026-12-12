@@ -3062,6 +3062,15 @@ public class AiReportScenarioTest extends AITest {
                 c -> { c.bf("Mother of Runes", c.ai); c.bf("Grizzly Bears", c.ai); }));
         l.add(noPlay("6391", "untapping Sleep-Cursed Faerie in response to any spell", Fid.EXACT, M1, false, "Sleep-Cursed Faerie",
                 c -> { c.bf("Island", 3, c.ai); final Card f = c.bf("Sleep-Cursed Faerie", c.ai); f.setTapped(true); c.stack(c.opp, "Brainstorm"); }));
+        // the discovered activation was aimed at the other Follower, which untapped the first one back, at every priority
+        l.add(new Scenario("kiora-follower-loop", "Kiora's Follower is not aimed at another Kiora's Follower that would untap it back", Fid.EXACT, "END_OF_TURN", false,
+                c -> { c.bf("Kiora's Follower", c.ai); c.bf("Kiora's Follower", c.ai).setTapped(true); },
+                c -> {
+                    final Card untapped = c.ai.getCardsIn(ZoneType.Battlefield).stream().filter(Card::isUntapped).findFirst().get();
+                    final SpellAbility sa = untapped.getSpellAbilities().stream().filter(a -> a.getApi() == ApiType.Untap).findFirst().get();
+                    final GameObject target = FlatMonteCarloPicker.loyaltyTarget(c.ai, sa);
+                    return target == null ? null : "aimed at " + target;
+                }));
         l.add(noPlay("4348", "sacrificing Undercity Informer for nothing", Fid.APPROX, M1, true, "Undercity Informer",
                 c -> { c.bf("Swamp", 2, c.ai); c.bf("Undercity Informer", c.ai); c.bf("Grizzly Bears", c.ai); }));
         // a creature is held for MAIN2 by the AI unless it has a reason to cast it first (PermanentAi "wait for Main2"), so test #7480 there

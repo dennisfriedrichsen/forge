@@ -233,20 +233,7 @@ public class UntapAi extends SpellAbilityAi {
 
         // Try to avoid potential infinite recursion,
         // e.g. Kiora's Follower untapping another Kiora's Follower and repeating infinitely
-        if (sa.getPayCosts().hasOnlySpecificCostType(CostTap.class)) {
-            CardCollection toRemove = new CardCollection();
-            for (Card c : untapList) {
-                for (SpellAbility ab : c.getAllSpellAbilities()) {
-                    if (ab.getApi() == ApiType.Untap
-                            && ab.getPayCosts().hasOnlySpecificCostType(CostTap.class)
-                            && ab.canTarget(source)) {
-                        toRemove.add(c);
-                        break;
-                    }
-                }
-            }
-            untapList.removeAll(toRemove);
-        }
+        untapList = CardLists.filter(untapList, c -> !untapsBack(sa, c));
 
         //try to exclude things that will already be untapped due to something on stack or because something is
         //already targeted in a parent or sub SA
@@ -303,6 +290,24 @@ public class UntapAi extends SpellAbilityAi {
             sa.getTargets().add(choice);
         }
         return true;
+    }
+
+    /**
+     * Whether untapping the card, for a tap alone, only lets it untap this ability's host for a tap alone in turn
+     * (Kiora's Follower and another Kiora's Follower): the two would untap each other forever.
+     */
+    public static boolean untapsBack(final SpellAbility sa, final Card untapped) {
+        if (!sa.getPayCosts().hasOnlySpecificCostType(CostTap.class)) {
+            return false;
+        }
+        for (SpellAbility ab : untapped.getAllSpellAbilities()) {
+            if (ab.getApi() == ApiType.Untap
+                    && ab.getPayCosts().hasOnlySpecificCostType(CostTap.class)
+                    && ab.canTarget(sa.getHostCard())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
