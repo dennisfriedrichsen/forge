@@ -10,6 +10,7 @@ package forge.gui;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -121,8 +122,10 @@ public class DualCardBox extends FDialog {
     private static DualCardBox open(final Callable<DualCardBox> factory) {
         final FutureTask<DualCardBox> ft = new FutureTask<>(() -> {
             final DualCardBox box = factory.call();
+            // Size before pack() creates the native window: a setSize() after it can lose a race on macOS
+            // with the window's own size report and leave the dialog at its packed size.
+            box.setPreferredSize(new Dimension(DEFAULT_WIDTH, DEFAULT_HEIGHT));
             box.pack();
-            box.setSize(DEFAULT_WIDTH, DEFAULT_HEIGHT);
             box.setLocationRelativeTo(Singletons.getView().getFrame());
             box.setVisible(true);
             return box;
