@@ -624,7 +624,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         if (!food.isEmpty() && controller.confirmPayment(cost, "Sacrifice Food", ability)) {
             // Sacrifice Food logic
             final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, food, ability);
-            inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToSacrifice", "Food", "%d"));
+            inp.setMessage(Localizer.getInstance().getMessage("lblSelectOneToSacrifice", "Food"));
             inp.setCancelAllowed(!mandatory);
             inp.showAndWait();
             if (inp.hasCancelled()) {
@@ -1351,7 +1351,9 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         }
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, list, ability);
-        inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToSacrifice", cost.getDescriptiveType(), "%d"));
+        inp.setMessage(c == 1
+                ? Localizer.getInstance().getMessage("lblSelectOneToSacrifice", cost.getDescriptiveType())
+                : Localizer.getInstance().getMessage("lblSelectATargetToSacrifice", cost.getDescriptiveType(), "%d"));
         inp.setCancelAllowed(!mandatory);
         inp.showAndWait();
         if (inp.hasCancelled()) {
