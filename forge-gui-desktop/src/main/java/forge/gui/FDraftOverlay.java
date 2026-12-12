@@ -411,15 +411,15 @@ public enum FDraftOverlay {
 
     /**
      * Fits the window height to its laid-out content, keeping the fixed width and current location.
-     * {@code pack()} measures the title bar (a JMenuBar), contents, and border insets, and the seat
+     * The preferred size covers the title bar (a JMenuBar), contents, and border insets, and the seat
      * table is {@code hidemode 3} so it adds nothing while collapsed — so this stays correct across
-     * skins and font scales without a hardcoded height.
+     * skins and font scales without a hardcoded height. Not pack(): it creates the native window, and
+     * on macOS a resize right after it can be lost.
      */
     private void sizeToContent() {
         int x = window.getX();
         int y = window.getY();
-        window.pack();
-        window.setBounds(x, y, DEFAULT_WIDTH, window.getHeight());
+        window.setBounds(x, y, DEFAULT_WIDTH, window.getPreferredSize().height);
     }
 
     private void updateAllSeatsLabel() {

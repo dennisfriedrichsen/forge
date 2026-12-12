@@ -124,7 +124,7 @@ public class VYieldSettings extends FDialog {
         add(btnOk, btnX, y, BUTTON_WIDTH, BUTTON_HEIGHT);
         y += BUTTON_HEIGHT + PADDING;
 
-        this.pack();
+        // Not pack(): it creates the native window, and on macOS a setSize() after it can be lost.
         this.setSize(width, y + 3 * PADDING);
     }
 

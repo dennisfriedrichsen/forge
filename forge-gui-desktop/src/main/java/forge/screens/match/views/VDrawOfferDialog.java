@@ -131,8 +131,8 @@ public class VDrawOfferDialog extends FDialog {
     private void finishLayout(final int height) {
         getContentPane().revalidate();
         getContentPane().repaint();
-        pack(); // realize the title bar so its height is known before we size the frame
-        setSize(WIDTH, height + getTitleBar().getHeight() + PADDING);
+        // Not pack(): it creates the native window, and on macOS a setSize() after it can be lost.
+        setSize(WIDTH, height + getTitleBar().getPreferredSize().height + PADDING);
         if (!isVisible()) {
             setVisible(true);
         }
