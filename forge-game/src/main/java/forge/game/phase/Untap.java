@@ -132,8 +132,12 @@ public class Untap extends Phase {
                     restrictUntap.remove(entry.getKey());
                 }
             }
-            Card chosen = active.getController().chooseSingleEntityForEffect(restrictList, new SpellAbility.EmptySa(ApiType.Untap, null, active), 
-                    "Select a card to untap\r\n(Selected:" + restrictUntapped + ")\r\n" + "Remaining cards that can untap: " + remaining, null);
+            String prompt = "Select a card to untap";
+            if (!restrictUntapped.isEmpty()) {
+                prompt += "\r\nAlready chosen to untap: " + restrictUntapped;
+            }
+            prompt += "\r\nRemaining cards that can untap: " + remaining;
+            Card chosen = active.getController().chooseSingleEntityForEffect(restrictList, new SpellAbility.EmptySa(ApiType.Untap, null, active), prompt, null);
             if (chosen != null) {
                 for (Entry<String, Integer> rest : restrictUntap.entrySet()) {
                     if (chosen.isValid(rest.getKey(), active, null, null)) {
@@ -141,6 +145,7 @@ public class Untap extends Phase {
                     }
                 }
                 untapList.add(chosen);
+                restrictUntapped.add(chosen);
                 restrictList.remove(chosen);
             }
         }
