@@ -214,7 +214,9 @@ public class FOptionPane extends FDialog {
             buttons[i] = new FButton(option);
         }
 
-        this.pack(); //resize dialog to fit component and title to help determine button layout
+        // Size from the layout rather than pack(): pack() creates the native window, and on macOS a later
+        // setSize() can lose a race with that window's own size report, cutting off the button row.
+        this.setSize(this.getPreferredSize());
 
         int width = this.getWidth();
         final int gapBetween = 3;

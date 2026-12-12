@@ -124,13 +124,13 @@ public class VYieldSettings extends FDialog {
         add(btnOk, btnX, y, BUTTON_WIDTH, BUTTON_HEIGHT);
         y += BUTTON_HEIGHT + PADDING;
 
-        this.pack();
+        // Not pack(): it creates the native window, and on macOS a setSize() after it can be lost.
         this.setSize(width, y + 3 * PADDING);
     }
 
     private int addDescription(int x, int y, int w, String text) {
-        String html = "<html><div style='width:" + w + "px'>" + text + "</div></html>";
-        FLabel desc = new FLabel.Builder().text(html)
+        // No CSS width: Swing scales CSS px up, so the text would run past the label. A plain HTML label wraps to its bounds.
+        FLabel desc = new FLabel.Builder().text("<html>" + text + "</html>")
                 .fontStyle(java.awt.Font.ITALIC).fontSize(13)
                 .fontAlign(javax.swing.SwingConstants.LEFT).build();
         int h = ROW_HEIGHT * 3 / 2;
