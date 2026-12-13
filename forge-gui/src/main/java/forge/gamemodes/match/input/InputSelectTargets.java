@@ -44,6 +44,8 @@ public final class InputSelectTargets extends InputSyncronizedBase {
     private final boolean mandatory;
     private Predicate<GameObject> filter;
     private boolean mustTargetFiltered;
+    /** Targets the prompt picked itself; a click on another card replaces them. */
+    private final List<Card> preselected = new ArrayList<>();
     private static final long serialVersionUID = -1091595663541356356L;
 
     public boolean hasCancelled() { return bCancel; }
@@ -67,6 +69,27 @@ public final class InputSelectTargets extends InputSyncronizedBase {
 
         initialMin = numTargets != null ? numTargets : sa.getMinTargets();
         initialMax = numTargets != null ? numTargets : sa.getMaxTargets();
+        preselectOwnTapped();
+    }
+
+    /** For an untap, starts with your own tapped targets chosen, so OK (or Space) confirms them. */
+    private void preselectOwnTapped() {
+        if (sa.getApi() != ApiType.Untap || !targets.isEmpty() || numTargets != null || divisionValues != null
+                || filter != null || mustTargetFiltered) {
+            return;
+        }
+        final Player activator = sa.getActivatingPlayer();
+        for (final Card c : choices) {
+            if (preselected.size() >= initialMax) { break; }
+            if (c.isTapped() && c.getController().equals(activator) && c.canBeTargetedBy(sa)) {
+                preselected.add(c);
+            }
+        }
+        for (final Card c : preselected) {
+            sa.getTargets().add(c);
+            targets.add(c);
+            lastTarget = c;
+        }
     }
 
     /** The valid cards, the players that can still be picked, and what this spell's steps have chosen so far. */
@@ -153,7 +176,8 @@ public final class InputSelectTargets extends InputSyncronizedBase {
                 // Player has to click on a target
                 getController().getGui().updateButtons(getOwner(), false, false, false);
             } else {
-                getController().getGui().updateButtons(getOwner(), false, true, false);
+                // Cancel stays clickable but isn't the default, so Space doesn't abandon the spell
+                getController().getGui().updateButtons(getOwner(), false, true, true);
             }
         } else {
             if (mandatory && tgt.hasCandidates(sa)) {
@@ -180,8 +204,18 @@ public final class InputSelectTargets extends InputSyncronizedBase {
     @Override
     protected boolean onCardSelected(final Card card, final List<Card> otherCardsToSelect, final ITriggerEvent triggerEvent) {
         if (targets.contains(card)) {
+            preselected.remove(card);
             removeTarget(card);
-            return false;
+            // handled: otherwise a pile of identical cards passes the click on to the next one
+            return true;
+        }
+        if (!preselected.isEmpty() && hasAllTargets()) {
+            for (final Card c : preselected) {
+                targets.remove(c);
+                sa.getTargets().remove(c);
+            }
+            preselected.clear();
+            lastTarget = Iterables.getLast(IterableUtil.filter(targets, Card.class), null);
         }
 
         // TODO should use sa.canTarget(card) instead?

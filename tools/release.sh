@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Build and publish a personal release of this fork from forge-dennis, on this Mac.
 #
-#   tools/release.sh                   # next version, e.g. v2.0.17-dennis.3; builds the .dmg, creates a draft release
+#   tools/release.sh                   # next version, e.g. v2.0.17-dennis.3; builds both downloads, creates a draft release
 #   tools/release.sh --publish         # same, but publishes right away
 #   tools/release.sh --dry-run         # only print the tag and release notes; no build, nothing on GitHub
 #   tools/release.sh 2.0.18-dennis.1   # pick the version yourself
 #
 # Builds Forge.app (Java bundled) for this Mac's architecture from origin/forge-dennis in a temporary
-# worktree, with the tag as the app version (shown in Help > About Forge). The .dmg is attached to
-# the release and copied to ~/Downloads. Needs macOS, a JDK 17+ and gh. See tools/RELEASING.md.
+# worktree, with the tag as the app version (shown in Help > About Forge), plus a .tar.bz2 that runs
+# anywhere with Java 17+ (Linux, FreeBSD). Both are attached to the release and copied to ~/Downloads.
+# Needs macOS, a JDK 17+ and gh. See tools/RELEASING.md.
 set -euo pipefail
 
 repo_slug="dennisfriedrichsen/forge"
@@ -51,6 +52,7 @@ case "$(uname -m)" in
     *) echo "unsupported architecture: $(uname -m)" >&2; exit 1 ;;
 esac
 dmg_name="Forge-${version}-macos-${arch}.dmg"
+tar_name="Forge-${version}.tar.bz2"
 
 # Warn when forge-dennis is missing upstream commits (sync first if you want them in the release)
 if git rev-parse -q --verify upstream/master >/dev/null; then
@@ -92,6 +94,8 @@ trap cleanup EXIT
     echo "\`xattr -dr com.apple.quarantine /Applications/Forge.app\`"
     echo
     echo "Your settings and decks in \`~/Library/Application Support/Forge\` are shared with any other Forge install."
+    echo
+    echo "**Linux, FreeBSD and other systems:** \`${tar_name}\`. Needs Java 17 or newer. Extract it into an empty folder (it has no top-level folder) and run \`forge.sh\`. It has no Windows .exe launchers, and Adventure mode doesn't run on FreeBSD."
     if [[ -n "$prev_tag" ]]; then
         echo
         echo "### New since ${prev_tag}"
@@ -104,7 +108,7 @@ trap cleanup EXIT
 
 echo "Tag:    $tag (origin/$branch at ${sha:0:11})"
 echo "Title:  Forge $version"
-echo "Asset:  $dmg_name"
+echo "Assets: $dmg_name, $tar_name"
 echo "------------------------------------------------------------"
 cat "$notes"
 echo "------------------------------------------------------------"
@@ -118,19 +122,25 @@ git worktree add -q --detach "$build" "$sha"
 (cd "$build" && mvn -B -q -pl forge-gui-desktop -am -P osx package -DskipTests -Drevision="$version")
 dmg="$work/$dmg_name"
 mv "$build"/forge-gui-desktop/target/osx/*.dmg "$dmg"
-cp "$dmg" "$HOME/Downloads/"
-echo "Copied $dmg_name to ~/Downloads"
+
+# The cross-platform archive. launch4j (Windows .exe launchers) can't run on Apple Silicon, so skip it.
+echo "Building the .tar.bz2 (takes a few more minutes)..."
+(cd "$build" && mvn -B -q -P windows-linux verify -DskipTests -Drevision="$version" -Dlaunch4j.skip=true)
+tarball="$work/$tar_name"
+mv "$build/forge-installer/target/forge-installer-${version}.tar.bz2" "$tarball"
+cp "$dmg" "$tarball" "$HOME/Downloads/"
+echo "Copied $dmg_name and $tar_name to ~/Downloads"
 
 draft_flag=(--draft)
 if [[ "$publish" -eq 1 ]]; then
     draft_flag=()
 fi
-echo "Creating the release and uploading the .dmg..."
-gh release create "$tag" "$dmg" --repo "$repo_slug" --target "$sha" --title "Forge $version" \
+echo "Creating the release and uploading both files..."
+gh release create "$tag" "$dmg" "$tarball" --repo "$repo_slug" --target "$sha" --title "Forge $version" \
     --notes-file "$notes" ${draft_flag[@]+"${draft_flag[@]}"}
 
 if [[ "$publish" -eq 1 ]]; then
     echo "Published $tag."
 else
-    echo "Draft created with the .dmg attached. Review the notes on GitHub, then click Publish."
+    echo "Draft created with both files attached. Review the notes on GitHub, then click Publish."
 fi

@@ -81,10 +81,17 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
             if (sa != null) {
                 if (sa.isSpell() && sa.getHostCard().isPermanent() && !sa.hasParam("SpellDescription") && !sa.getPayCosts().isOnlyManaCost()) {
                     sb.append(" - ").append(sa.getPayCosts().toString());
-                } else if (!sa.toString().isEmpty()) { // some spell abilities have no useful string value
-                    sb.append("\n - ").append(sa.toString());
                 } else {
-                    sb.append("\n");
+                    String desc = sa.toString().trim();
+                    // a triggered ability's effects carry no text of their own
+                    if (desc.isEmpty() && sa.isTrigger()) {
+                        desc = sa.getTrigger().toString();
+                    }
+                    if (!desc.isEmpty()) {
+                        sb.append("\n - ").append(desc);
+                    } else {
+                        sb.append("\n");
+                    }
                 }
             }
             sb.append("\n").append(getMessage());
