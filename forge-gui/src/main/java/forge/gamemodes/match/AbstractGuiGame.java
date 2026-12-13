@@ -795,8 +795,7 @@ public abstract class AbstractGuiGame implements IGuiGame, IMayViewCards {
             return getInteger(message, min, max, false);
         }
 
-        // list up to the preselected number even when it is past the cutoff
-        final int last = selected == null ? cutoff : Math.min(max, Math.max(cutoff, selected));
+        final int last = Math.min(cutoff, max);
         final ImmutableList.Builder<Serializable> choices = ImmutableList.builder();
         for (int i = min; i <= last; i++) {
             choices.add(i);
