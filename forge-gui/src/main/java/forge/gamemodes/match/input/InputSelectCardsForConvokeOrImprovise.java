@@ -9,8 +9,6 @@ import forge.game.card.CardCollectionView;
 import forge.game.mana.ManaCostBeingPaid;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
-import forge.localinstance.properties.ForgePreferences;
-import forge.model.FModel;
 import forge.player.PlayerControllerHuman;
 import forge.util.ITriggerEvent;
 import forge.util.TextUtil;
@@ -57,12 +55,13 @@ public final class InputSelectCardsForConvokeOrImprovise extends InputSelectMany
     }
 
     @Override
+    protected String getHeader() {
+        return sa == null ? super.getHeader() : paymentHeader(sa);
+    }
+
+    @Override
     protected String getMessage() {
         StringBuilder sb = new StringBuilder();
-        if ( FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT) &&
-                sa != null ) {
-            sb.append(sa.getStackDescription()).append("\n");
-        }
         sb.append(TextUtil.concatNoSpace("Choose ", cardType, " to tap for ", description, ".\nRemaining mana cost is ", remainingCost.toString()));
 
         if (maxSelectable != null) {
