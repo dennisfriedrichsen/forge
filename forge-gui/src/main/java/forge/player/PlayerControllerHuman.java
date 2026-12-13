@@ -5,6 +5,7 @@ import forge.LobbyPlayer;
 import forge.StaticData;
 import forge.ai.AIOption;
 import forge.ai.AvailableActions;
+import forge.ai.ComputerUtilMana;
 import forge.game.GameState;
 import forge.ai.PlayerControllerAi;
 import forge.game.undo.UndoManager;
@@ -404,8 +405,13 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             return getGui().getInteger(localizer.getMessage("lblHowManyTimesToPay", ability.getPayCosts().getTotalMana(),
                     host.getTranslatedName()), min, max, min + 9);
         }
+        Integer selected = null;
+        if ("X".equals(announce) && cost != null && cost.hasManaCost() && cost.getCostMana().getAmountOfX() > 0) {
+            // start at the most X the player can pay for
+            selected = Math.max(min, Math.min(max, ComputerUtilMana.determineLeftoverMana(ability, player, false)));
+        }
         return getGui().getInteger(localizer.getMessage("lblChooseAnnounceForCard", announceTitle,
-                host.getTranslatedName()), min, max, min + 9);
+                host.getTranslatedName()), min, max, min + 9, selected);
     }
 
     @Override
