@@ -70,20 +70,29 @@ public final class InputSelectTargets extends InputSyncronizedBase {
 
         initialMin = numTargets != null ? numTargets : sa.getMinTargets();
         initialMax = numTargets != null ? numTargets : sa.getMaxTargets();
-        preselectOwnTapped();
+        preselect();
     }
 
-    /** For an untap, starts with your own tapped targets chosen, so OK (or Space) confirms them. */
-    private void preselectOwnTapped() {
-        if (sa.getApi() != ApiType.Untap || !targets.isEmpty() || numTargets != null || divisionValues != null
+    /** Starts with the obvious targets chosen, so OK (or Space) confirms them. */
+    private void preselect() {
+        if (!targets.isEmpty() || numTargets != null || divisionValues != null
                 || filter != null || mustTargetFiltered) {
             return;
         }
-        final Player activator = sa.getActivatingPlayer();
-        for (final Card c : choices) {
-            if (preselected.size() >= initialMax) { break; }
-            if (c.isTapped() && c.getController().equals(activator) && c.canBeTargetedBy(sa)) {
-                preselected.add(c);
+        if (sa.getApi() == ApiType.Untap) {
+            // your own tapped permanents
+            final Player activator = sa.getActivatingPlayer();
+            for (final Card c : choices) {
+                if (preselected.size() >= initialMax) { break; }
+                if (c.isTapped() && c.getController().equals(activator) && c.canBeTargetedBy(sa)) {
+                    preselected.add(c);
+                }
+            }
+        }
+        if (preselected.isEmpty() && initialMin > 0) {
+            final Card sole = soleTarget();
+            if (sole != null) {
+                preselected.add(sole);
             }
         }
         for (final Card c : preselected) {
@@ -91,6 +100,21 @@ public final class InputSelectTargets extends InputSyncronizedBase {
             targets.add(c);
             lastTarget = c;
         }
+    }
+
+    /** The only legal target, if it is a card and no player can be targeted; otherwise null. */
+    private Card soleTarget() {
+        for (final Player p : getController().getGame().getPlayers()) {
+            if (!p.hasLost() && sa.canTarget(p)) { return null; }
+        }
+        Card sole = null;
+        for (final Card c : choices) {
+            if (!c.canBeTargetedBy(sa)) { continue; }
+            if (sa.isSpell() && sa.getHostCard().isAura() && c.cantBeAttachedMsg(sa.getHostCard(), sa) != null) { continue; }
+            if (sole != null) { return null; }
+            sole = c;
+        }
+        return sole;
     }
 
     /** The valid cards, the players that can still be picked, and what this spell's steps have chosen so far. */
