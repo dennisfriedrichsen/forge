@@ -1288,6 +1288,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 final InputSelectCardsFromList inp = new InputSelectCardsFromList(this, min, max, valid, sa);
                 inp.setMessage(String.format(localizer.getMessage("lblChooseMinCardToDiscard"), optional ? max : min));
                 inp.setCancelAllowed(optional);
+                inp.preselectIfForced();
                 inp.showAndWait();
                 endTempShowCards();
                 return new CardCollection(inp.getSelected());
@@ -1302,7 +1303,12 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         }
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(this, min, max, valid, sa);
-        inp.setMessage(sa.hasParam("AnyNumber") ? localizer.getMessage("lblDiscardUpToNCards") : localizer.getMessage("lblDiscardNCards"));
+        String message = sa.hasParam("AnyNumber") ? localizer.getMessage("lblDiscardUpToNCards") : localizer.getMessage("lblDiscardNCards");
+        if (inp.preselectIfForced()) {
+            // the count would otherwise read as what is left to pick, 0
+            message = String.format(message, valid.size());
+        }
+        inp.setMessage(message);
         inp.showAndWait();
         return new CardCollection(inp.getSelected());
     }
