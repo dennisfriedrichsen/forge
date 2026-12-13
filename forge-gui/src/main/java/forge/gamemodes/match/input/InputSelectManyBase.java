@@ -6,8 +6,6 @@ import forge.game.GameEntityView;
 import forge.game.card.CardView;
 import forge.game.spellability.SpellAbility;
 import forge.gamemodes.match.Selection;
-import forge.localinstance.properties.ForgePreferences;
-import forge.model.FModel;
 import forge.player.PlayerControllerHuman;
 
 import java.util.Collection;
@@ -72,33 +70,13 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
 
     protected abstract String getMessage();
 
+    protected String getHeader() {
+        return abilityHeader(card, sa);
+    }
+
     @Override
     public void showMessage() {
-        if (FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT) &&
-                card != null) {
-            final StringBuilder sb = new StringBuilder();
-            sb.append(card.toString());
-            if (sa != null) {
-                if (sa.isSpell() && sa.getHostCard().isPermanent() && !sa.hasParam("SpellDescription") && !sa.getPayCosts().isOnlyManaCost()) {
-                    sb.append(" - ").append(sa.getPayCosts().toString());
-                } else {
-                    String desc = sa.toString().trim();
-                    // a triggered ability's effects carry no text of their own
-                    if (desc.isEmpty() && sa.isTrigger()) {
-                        desc = sa.getTrigger().toString();
-                    }
-                    if (!desc.isEmpty()) {
-                        sb.append(" - ").append(desc);
-                    }
-                }
-            }
-            sb.append("\n\n").append(getMessage());
-            showMessage(sb.toString(), card);
-        } else if (card != null) {
-            showMessage(getMessage(), card);
-        } else {
-            showMessage(getMessage());
-        }
+        showMessage(withHeader(getHeader(), getMessage()), card);
         getController().getGui().updateButtons(getOwner(), hasEnoughTargets(), allowCancel, true);
     }
 

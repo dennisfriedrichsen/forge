@@ -26,6 +26,7 @@ import forge.game.player.PlayerView;
 import forge.game.spellability.SpellAbility;
 import forge.game.spellability.SpellAbilityView;
 import forge.gamemodes.match.Selection;
+import forge.localinstance.properties.ForgeConstants;
 import forge.localinstance.properties.ForgePreferences;
 import forge.model.FModel;
 import forge.player.PlayerControllerHuman;
@@ -153,6 +154,52 @@ public abstract class InputBase implements java.io.Serializable, Input {
     }
     protected final void showMessage(final String message, final CardView card) {
         controller.getGui().showPromptMessage(getOwner(), message, card);
+    }
+
+    /** "Host (id) - ability text" to head a prompt, or null when detailed descriptions are off. */
+    protected static String abilityHeader(final CardView card, final SpellAbility sa) {
+        if (!FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT)) {
+            return null;
+        }
+        if (sa == null) {
+            return card == null ? null : card.toString();
+        }
+        final String host = sa.getHostCard().toString();
+        final String desc = describeAbility(sa);
+        return desc.isEmpty() ? host : host + " - " + desc;
+    }
+
+    /** Like abilityHeader, but an instant or sorcery being paid for shows its stack description, which names its targets. */
+    protected static String paymentHeader(final SpellAbility sa) {
+        if (sa.isSpell() && !sa.getHostCard().isPermanent() && FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT)) {
+            return sa.getStackDescription().replace("(Targeting ERROR)", "").trim();
+        }
+        return abilityHeader(null, sa);
+    }
+
+    private static String describeAbility(final SpellAbility sa) {
+        // a permanent spell's text is only its name; what a prompt during casting is about is the extra cost
+        if (sa.isSpell() && sa.getHostCard().isPermanent() && !sa.hasParam("SpellDescription")) {
+            return sa.getPayCosts().isOnlyManaCost() ? "" : sa.getPayCosts().toString().trim();
+        }
+        final SpellAbility root = sa.getRootAbility();
+        String desc = sa.toString().trim();
+        if (desc.isEmpty()) {
+            desc = root.toString().trim();
+        }
+        // a triggered ability's effects carry no text of their own
+        if (desc.isEmpty() && root.isTrigger() && root.getTrigger() != null) {
+            desc = root.getTrigger().toString().trim();
+        }
+        return desc.length() > 1 ? desc : ""; // some abilities have no useful string value
+    }
+
+    protected static String withHeader(final String header, final String message) {
+        if (header == null || header.isEmpty()) {
+            return message;
+        }
+        // landscape mobile has little height to spare
+        return header + (ForgeConstants.isGdxPortLandscape ? "\n" : "\n\n") + message;
     }
 
     protected String getTurnPhasePriorityMessage(final Game game) {

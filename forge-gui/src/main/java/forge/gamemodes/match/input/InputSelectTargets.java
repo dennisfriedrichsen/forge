@@ -15,8 +15,6 @@ import forge.game.spellability.SpellAbilityStackInstance;
 import forge.game.spellability.TargetRestrictions;
 import forge.gamemodes.match.Selection;
 import forge.localinstance.properties.ForgeConstants;
-import forge.localinstance.properties.ForgePreferences;
-import forge.model.FModel;
 import forge.player.PlayerControllerHuman;
 import forge.trackable.TrackableObject;
 import forge.util.*;
@@ -149,17 +147,9 @@ public final class InputSelectTargets extends InputSyncronizedBase {
         // Display targeting card in cardDetailPane in case it's not obviously visible.
         getController().getGui().setCard(CardView.get(sa.getHostCard()));
         final StringBuilder sb = new StringBuilder();
-        if (FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT)) {
-            // sb.append(sa.getStackDescription().replace("(Targeting ERROR)", "")).append("\n").append(tgt.getVTSelection());
-            // Apparently <b>...</b> tags do not work in mobile Forge, so don't include them (for now)
-            sb.append(sa.getHostCard().toString()).append(" - ");
-            String abilityDescript = sa.toString();
-            if(abilityDescript.isEmpty()) //If this is a sub-ability with no description, inherit from the parent.
-                abilityDescript = sa.getRootAbility().toString();
-            sb.append(abilityDescript).append("\n");
-            if(!ForgeConstants.isGdxPortLandscape)
-                sb.append("\n");
-            sb.append(tgt.getVTSelection());
+        final String header = abilityHeader(null, sa);
+        if (header != null) {
+            sb.append(withHeader(header, tgt.getVTSelection()));
         } else {
             sb.append(sa.getHostCard()).append(" - ").append(tgt.getVTSelection());
         }
