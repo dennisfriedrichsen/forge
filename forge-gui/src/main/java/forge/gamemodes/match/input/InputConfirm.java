@@ -127,11 +127,18 @@ public class InputConfirm extends InputSyncronizedBase {
         // every confirmation about an ability keeps its host at hand, also when it names no other card
         final CardView host = sa == null ? null : CardView.get(sa.getHostCard());
         final CardView promptCard = card != null ? card : host;
-        if (card != null && FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT)) {
+        if (promptCard != null && FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT)) {
             final StringBuilder sb = new StringBuilder();
             sb.append(sa != null ? sa.getHostCard().toString() : card.toString());
-            if (sa != null && sa.toString().length() > 1) { // some spell abilities have no useful string value
-                sb.append(" - ").append(sa.toString());
+            if (sa != null) {
+                String desc = sa.toString().trim();
+                // a triggered ability's effects carry no text of their own
+                if (desc.isEmpty() && sa.isTrigger()) {
+                    desc = sa.getTrigger().toString();
+                }
+                if (desc.length() > 1) { // some spell abilities have no useful string value
+                    sb.append(" - ").append(desc);
+                }
             }
             sb.append("\n\n").append(message);
             showMessage(sb.toString(), promptCard);
