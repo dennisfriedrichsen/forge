@@ -145,6 +145,15 @@ public class InputSelectEntitiesFromList<T extends GameEntity> extends InputSele
         selected.add(first);
     }
 
+    /** When every valid choice must be picked, starts with all of them selected. */
+    public boolean preselectIfForced() {
+        if (min == 0 || min != validChoices.size() || !selected.isEmpty()) {
+            return false;
+        }
+        selected.addAll(validChoices);
+        return true;
+    }
+
     // might re-define later
     @Override
     protected boolean hasEnoughTargets() { return selected.size() >= min; }
