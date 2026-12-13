@@ -206,7 +206,8 @@ public final class InputSelectTargets extends InputSyncronizedBase {
         if (targets.contains(card)) {
             preselected.remove(card);
             removeTarget(card);
-            return false;
+            // handled: otherwise a pile of identical cards passes the click on to the next one
+            return true;
         }
         if (!preselected.isEmpty() && hasAllTargets()) {
             for (final Card c : preselected) {
