@@ -88,13 +88,11 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
                         desc = sa.getTrigger().toString();
                     }
                     if (!desc.isEmpty()) {
-                        sb.append("\n - ").append(desc);
-                    } else {
-                        sb.append("\n");
+                        sb.append(" - ").append(desc);
                     }
                 }
             }
-            sb.append("\n").append(getMessage());
+            sb.append("\n\n").append(getMessage());
             showMessage(sb.toString(), card);
         } else if (card != null) {
             showMessage(getMessage(), card);
