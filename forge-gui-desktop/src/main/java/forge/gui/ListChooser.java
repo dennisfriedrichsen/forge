@@ -314,6 +314,9 @@ public class ListChooser<T> {
                             .filter(i -> i >= 0)
                             .toArray();
                     lstChoices.setSelectedIndices(indices);
+                    if (indices.length > 0) {
+                        lstChoices.ensureIndexIsVisible(indices[0]);
+                    }
                 }
                 else if (!toggleOnClick) {
                     lstChoices.setSelectedIndex(0);

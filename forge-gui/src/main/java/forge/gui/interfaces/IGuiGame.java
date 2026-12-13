@@ -208,6 +208,7 @@ public interface IGuiGame {
     // Get Integer in range
     Integer getInteger(String message, int min, int max, boolean sortDesc);
     Integer getInteger(String message, int min, int max, int cutoff);
+    Integer getInteger(String message, int min, int max, int cutoff, Integer selected);
 
     /**
      * Convenience for getChoices(message, 0, 1, choices).

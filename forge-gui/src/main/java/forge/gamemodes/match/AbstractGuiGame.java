@@ -782,21 +782,31 @@ public abstract class AbstractGuiGame implements IGuiGame, IMayViewCards {
 
     @Override
     public Integer getInteger(final String message, final int min, final int max, final int cutoff) {
+        return getInteger(message, min, max, cutoff, null);
+    }
+
+    @Override
+    public Integer getInteger(final String message, final int min, final int max, final int cutoff, final Integer selected) {
         if (max <= min || cutoff < min) {
             return min; //just return min if max <= min or cutoff < min
         }
 
-        if (cutoff >= max) { //fallback to regular integer prompt if cutoff at or after max
+        if (cutoff >= max && selected == null) { //fallback to regular integer prompt if cutoff at or after max
             return getInteger(message, min, max, false);
         }
 
+        final int last = Math.min(cutoff, max);
         final ImmutableList.Builder<Serializable> choices = ImmutableList.builder();
-        for (int i = min; i <= cutoff; i++) {
+        for (int i = min; i <= last; i++) {
             choices.add(i);
         }
-        choices.add(Localizer.getInstance().getMessage("lblOtherInteger"));
+        if (last < max) {
+            choices.add(Localizer.getInstance().getMessage("lblOtherInteger"));
+        }
 
-        final Object choice = oneOrNone(message, choices.build());
+        final List<Serializable> picked = getChoices(message, 0, 1, choices.build(),
+                selected == null ? null : ImmutableList.<Serializable>of(selected), null);
+        final Object choice = picked.isEmpty() ? null : picked.get(0);
         if (choice instanceof Integer || choice == null) {
             return (Integer) choice;
         }
