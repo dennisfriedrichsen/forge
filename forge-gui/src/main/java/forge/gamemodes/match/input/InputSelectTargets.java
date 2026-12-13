@@ -20,6 +20,7 @@ import forge.model.FModel;
 import forge.player.PlayerControllerHuman;
 import forge.trackable.TrackableObject;
 import forge.util.*;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -157,7 +158,9 @@ public final class InputSelectTargets extends InputSyncronizedBase {
 
         final int maxTargets = Objects.requireNonNullElse(numTargets, sa.getMaxTargets());
         final int targeted = sa.getTargets().size();
-        if (maxTargets > 1) {
+        // A count set by X isn't visible in the prompt text, so show it even when it's 1
+        final boolean countFromScript = numTargets == null && !StringUtils.isNumeric(tgt.getMaxTargets());
+        if (maxTargets > 1 || (countFromScript && maxTargets > targeted)) {
             sb.append(TextUtil.concatNoSpace("\n(", String.valueOf(maxTargets - targeted), " more can be targeted)"));
         }
 
