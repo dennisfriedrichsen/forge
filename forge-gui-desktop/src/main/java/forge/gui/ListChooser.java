@@ -186,6 +186,10 @@ public class ListChooser<T> {
         }
 
         this.optionPane.setButtonEnabled(0, minChoices <= 0);
+        if (minChoices != -1) {
+            // Enter and Space in the list press OK
+            this.optionPane.getButton(0).setShowAsDefault(true);
+        }
 
         if (minChoices > 0) {
             this.optionPane.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);

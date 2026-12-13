@@ -20,6 +20,7 @@ import forge.model.FModel;
 import forge.player.PlayerControllerHuman;
 import forge.trackable.TrackableObject;
 import forge.util.*;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -44,6 +45,8 @@ public final class InputSelectTargets extends InputSyncronizedBase {
     private final boolean mandatory;
     private Predicate<GameObject> filter;
     private boolean mustTargetFiltered;
+    /** Targets the prompt picked itself; a click on another card replaces them. */
+    private final List<Card> preselected = new ArrayList<>();
     private static final long serialVersionUID = -1091595663541356356L;
 
     public boolean hasCancelled() { return bCancel; }
@@ -67,6 +70,27 @@ public final class InputSelectTargets extends InputSyncronizedBase {
 
         initialMin = numTargets != null ? numTargets : sa.getMinTargets();
         initialMax = numTargets != null ? numTargets : sa.getMaxTargets();
+        preselectOwnTapped();
+    }
+
+    /** For an untap, starts with your own tapped targets chosen, so OK (or Space) confirms them. */
+    private void preselectOwnTapped() {
+        if (sa.getApi() != ApiType.Untap || !targets.isEmpty() || numTargets != null || divisionValues != null
+                || filter != null || mustTargetFiltered) {
+            return;
+        }
+        final Player activator = sa.getActivatingPlayer();
+        for (final Card c : choices) {
+            if (preselected.size() >= initialMax) { break; }
+            if (c.isTapped() && c.getController().equals(activator) && c.canBeTargetedBy(sa)) {
+                preselected.add(c);
+            }
+        }
+        for (final Card c : preselected) {
+            sa.getTargets().add(c);
+            targets.add(c);
+            lastTarget = c;
+        }
     }
 
     /** The valid cards, the players that can still be picked, and what this spell's steps have chosen so far. */
@@ -134,7 +158,9 @@ public final class InputSelectTargets extends InputSyncronizedBase {
 
         final int maxTargets = Objects.requireNonNullElse(numTargets, sa.getMaxTargets());
         final int targeted = sa.getTargets().size();
-        if (maxTargets > 1) {
+        // A count set by X isn't visible in the prompt text, so show it even when it's 1
+        final boolean countFromScript = numTargets == null && !StringUtils.isNumeric(tgt.getMaxTargets());
+        if (maxTargets > 1 || (countFromScript && maxTargets > targeted)) {
             sb.append(TextUtil.concatNoSpace("\n(", String.valueOf(maxTargets - targeted), " more can be targeted)"));
         }
 
@@ -181,8 +207,18 @@ public final class InputSelectTargets extends InputSyncronizedBase {
     @Override
     protected boolean onCardSelected(final Card card, final List<Card> otherCardsToSelect, final ITriggerEvent triggerEvent) {
         if (targets.contains(card)) {
+            preselected.remove(card);
             removeTarget(card);
-            return false;
+            // handled: otherwise a pile of identical cards passes the click on to the next one
+            return true;
+        }
+        if (!preselected.isEmpty() && hasAllTargets()) {
+            for (final Card c : preselected) {
+                targets.remove(c);
+                sa.getTargets().remove(c);
+            }
+            preselected.clear();
+            lastTarget = Iterables.getLast(IterableUtil.filter(targets, Card.class), null);
         }
 
         // TODO should use sa.canTarget(card) instead?
