@@ -400,6 +400,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             return chooseNumber(ability, localizer.getMessage("lblChooseAnnounceForCard", announceTitle,
                     host.getTranslatedName()), min, max);
         }
+        showAbilityPrompt(ability);
         if ("NumTimes".equals(announce)) {
             return getGui().getInteger(localizer.getMessage("lblHowManyTimesToPay", ability.getPayCosts().getTotalMana(),
                     host.getTranslatedName()), min, max, min + 9);
@@ -507,6 +508,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
         tempShowCards(sourceList);
         GameEntityViewMap<Card, CardView> gameCachechoose = GameEntityView.getMap(sourceList);
+        showAbilityPrompt(sa);
         List<CardView> views = getGui().many(title, localizer.getMessage("lblChosenCards"), min, max,
                 gameCachechoose.getTrackableKeys(), CardView.get(sa.getHostCard()));
         endTempShowCards();
@@ -626,6 +628,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         }
 
         GameEntityViewMap<T, GameEntityView> gameCacheChoose = GameEntityView.getMap(optionList);
+        showAbilityPrompt(sa);
         final GameEntityView result = getGui().chooseSingleEntityForEffect(title,
                 gameCacheChoose.getTrackableKeys(), delayedReveal, isOptional);
         endTempShowCards();
@@ -666,6 +669,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         }
 
         GameEntityViewMap<T, GameEntityView> gameCacheEntity = GameEntityView.getMap(optionList);
+        showAbilityPrompt(sa);
         final List<GameEntityView> views = getGui().chooseEntitiesForEffect(title, gameCacheEntity.getTrackableKeys(), min, max, delayedReveal);
         endTempShowCards();
 
@@ -677,6 +681,17 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         return results;
     }
 
+    /** A choice dialog shows only its title, so name the ability it is for in the prompt panel beside it. */
+    private void showAbilityPrompt(final SpellAbility sa) {
+        if (sa == null || sa.getHostCard() == null) {
+            return;
+        }
+        final String header = InputBase.abilityHeader(null, sa);
+        if (header != null) {
+            getGui().showPromptMessage(getLocalPlayerView(), header, CardView.get(sa.getHostCard()));
+        }
+    }
+
     @Override
     public int chooseNumber(final SpellAbility sa, final String title, final int min, final int max) {
         if (min >= max) {
@@ -686,6 +701,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         // fixes crash for word of command OutOfMemoryError when selecting a card with announce X or Multikicker since
         // it will build from 0 to Integer.MAX_VALUE...
         if (max == Integer.MAX_VALUE) {
+            showAbilityPrompt(sa);
             Integer choice = getGui().getInteger(title, min, max, 9);
             if (choice != null)
                 return choice;
@@ -697,6 +713,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             for (int i = 0; i <= size; i++) {
                 choices.add(i + min);
             }
+            showAbilityPrompt(sa);
             return getGui().one(title, choices.build());
         }
     }
@@ -704,6 +721,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     @Override
     public int chooseNumber(final SpellAbility sa, final String title, final List<Integer> choices,
                             final Player relatedPlayer) {
+        showAbilityPrompt(sa);
         return getGui().one(title, choices);
     }
 
@@ -719,6 +737,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
         // create a mapping between a spell's view and the spell itself
         Map<SpellAbilityView, SpellAbility> spellViewCache = SpellAbilityView.getMap(spells);
+        showAbilityPrompt(sa);
         Object choice = getGui().one(title, Lists.newArrayList(spellViewCache.keySet()));
 
         // Human is supposed to read the message and understand from it what to choose
@@ -741,6 +760,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         }
 
         //override generic
+        showAbilityPrompt(sa);
         List<SpellAbilityView> chosen = getGui().getChoices(title, num, num, Lists.newArrayList(spellViewCache.keySet()));
 
         for (SpellAbilityView view : chosen) {
@@ -1256,6 +1276,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
         boolean topOfDeck = orderedMoveToTopOfLibrary(destinationZone, source);
 
+        showAbilityPrompt(source);
         switch (destinationZone) {
             case Library:
                 choices = getGui().order(localizer.getMessage("lblChooseOrderCardsPutIntoLibrary"), localizer.getMessage(topOfDeck ? "lblClosestToTop" : "lblClosestToBottom"), choices, null);
@@ -1326,6 +1347,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 return new CardCollection(inp.getSelected());
             }
             GameEntityViewMap<Card, CardView> gameCacheDiscard = GameEntityView.getMap(valid);
+            showAbilityPrompt(sa);
             List<CardView> views = getGui().many(String.format(localizer.getMessage("lblChooseMinCardToDiscard"), optional ? max : min),
                     localizer.getMessage("lblDiscarded"), min, max, gameCacheDiscard.getTrackableKeys(), null);
             endTempShowCards();
@@ -1446,6 +1468,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         if (kindOfType.equals("Creature")) {
             sortCreatureTypes(types);
         }
+        showAbilityPrompt(sa);
         if (isOptional) {
             return getGui().oneOrNone(localizer.getMessage("lblChooseATargetType", kindOfType.toLowerCase()), types);
         }
@@ -1549,6 +1572,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         }
         FSerializableFunction<Integer, String> display = labels::get;
         Integer chosen;
+        showAbilityPrompt(sa);
         if (isOptional) {
             List<Integer> picked = getGui().getChoices(title, 0, 1, indices, null, display);
             chosen = picked.isEmpty() ? null : picked.get(0);
@@ -2066,6 +2090,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     public boolean chooseFlipResult(final SpellAbility sa, final Player flipper, final boolean call) {
         final List<String> labelsSrc = call ? List.of(localizer.getMessage("lblHeads"), localizer.getMessage("lblTails"))
                 : List.of(localizer.getMessage("lblWinTheFlip"), localizer.getMessage("lblLoseTheFlip"));
+        showAbilityPrompt(sa);
         return getGui().one(sa.getHostCard().getDisplayName() + " - " + localizer.getMessage("lblChooseAResult"), labelsSrc).equals(labelsSrc.get(0));
     }
 
@@ -2147,6 +2172,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             }
             final List<SpellAbilityView> choices = Lists.newArrayList(spellViewCache.keySet());
 
+            showAbilityPrompt(sa);
             SpellAbilityView a;
             if (i < min) {
                 a = getGui().one(modeTitle, choices);
@@ -2176,6 +2202,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     @Override
     public ColorSet chooseColors(final String message, final SpellAbility sa, final int min, final int max, ColorSet options) {
+        showAbilityPrompt(sa);
         return ColorSet.fromEnums(getGui().getChoices(message, min, max, Lists.newArrayList(options.getOrderedColors())));
     }
 
@@ -2237,6 +2264,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 .collect(Collectors.toList());
         if (choices.isEmpty())
             return null;
+        showAbilityPrompt(sa);
         CardFaceView cardFaceView = getGui().one(message, choices);
         return StaticData.instance().getCommonCards().getFaceByName(cardFaceView.getName());
     }
@@ -2246,6 +2274,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         Map<CardFaceView, ICardFace> mapped = faces.stream().collect(Collectors.toMap(CardFaceView::new, Function.identity(), (a, b) -> a, TreeMap::new));
         if (mapped.isEmpty())
             return null;
+        showAbilityPrompt(sa);
         CardFaceView chosen = getGui().one(message, Lists.newArrayList(mapped.keySet()));
         return mapped.get(chosen);
     }
@@ -2256,6 +2285,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         if (options.size() <= 1) {
             return Iterables.getFirst(options, null);
         }
+        showAbilityPrompt(sa);
         return getGui().one(prompt, options);
     }
 
@@ -2265,6 +2295,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             return Iterables.getFirst(states, null);
         }
         Map<CardStateView, CardState> cache = CardView.getStateMap(states);
+        showAbilityPrompt(sa);
         CardStateView chosen = getGui().one(message, Lists.newArrayList(cache.keySet()));
         return cache.get(chosen);
     }
@@ -2274,6 +2305,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         if (options.size() <= 1) {
             return Iterables.getFirst(options, null);
         }
+        showAbilityPrompt(sa);
         return getGui().one(prompt, options);
     }
 
@@ -2487,6 +2519,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     @Override
     public String chooseProtectionType(final SpellAbility sa, final List<String> choices) {
+        showAbilityPrompt(sa);
         return getGui().one(Localizer.getInstance().getMessage("lblChooseAProtection"), choices);
     }
 
@@ -2839,6 +2872,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         // make sure Pile 1 or Pile 2 is clicked on
         boolean result;
         while (true) {
+            showAbilityPrompt(sa);
             final CardView chosen = getGui().one(localizer.getMessage("lblChooseaPile"), cards);
             if (chosen.equals(pileView1)) {
                 result = true;
@@ -4202,6 +4236,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     public List<Card> chooseCardsForSplice(SpellAbility sa, List<Card> cards) {
         GameEntityViewMap<Card, CardView> gameCacheSplice = GameEntityView.getMap(cards);
 
+        showAbilityPrompt(sa);
         List<CardView> chosen = getGui().many(
                 localizer.getMessage("lblChooseCardstoSpliceonto"),
                 localizer.getMessage("lblChosenCards"),
@@ -4224,6 +4259,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
      */
     @Override
     public List<OptionalCostValue> chooseOptionalCosts(SpellAbility choosen, List<OptionalCostValue> optionalCost) {
+        showAbilityPrompt(choosen);
         return getGui().many(localizer.getMessage("lblChooseOptionalCosts"), localizer.getMessage("lblOptionalCosts"), 0, optionalCost.size(),
                 optionalCost, choosen.getHostCard().getView());
     }
@@ -4237,6 +4273,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             return InputConfirm.confirm(this, sa, prompt) ? 1 : 0;
         }
 
+        showAbilityPrompt(sa);
         Integer v = getGui().getInteger(prompt, 0, max, 9);
         return v == null ? 0 : v;
     }
