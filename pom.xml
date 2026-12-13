@@ -31,6 +31,7 @@
         <snapshotName>-SNAPSHOT</snapshotName>
         <!-- revision will be the global version string -->
         <revision>${versionCode}${snapshotName}</revision>
+        <launch4j.skip>false</launch4j.skip>
     </properties>
 
     <licenses>

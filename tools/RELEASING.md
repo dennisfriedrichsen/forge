@@ -35,9 +35,10 @@ macOS, a JDK 17+ (`java -version`) and the `gh` CLI, signed in.
    tools/release.sh
    ```
 
-   This builds Forge.app from `origin/forge-dennis` in a temporary worktree (a few minutes), copies
-   `Forge-<version>-macos-arm64.dmg` to `~/Downloads`, and creates a **draft** release with the .dmg
-   attached. Uploading the ~300 MB file takes a while. Review the notes on GitHub, then click
+   This builds two downloads from `origin/forge-dennis` in a temporary worktree (several minutes):
+   `Forge-<version>-macos-arm64.dmg`, and `Forge-<version>.tar.bz2`, which runs anywhere with Java 17+
+   (Linux, FreeBSD). It copies both to `~/Downloads` and creates a **draft** release with both
+   attached. Uploading the two ~300 MB files takes a while. Review the notes on GitHub, then click
    **Publish**. (`tools/release.sh --publish` skips the draft.)
 
 ## Notes
@@ -51,6 +52,11 @@ macOS, a JDK 17+ (`java -version`) and the `gh` CLI, signed in.
 - To build without releasing:
   `mvn -pl forge-gui-desktop -am -P osx package -DskipTests -Drevision=2.0.17-dennis.2`. The output is
   in `forge-gui-desktop/target/osx/`.
+- The .tar.bz2 is upstream's Windows/Linux archive without the Windows .exe launchers: launch4j, which
+  makes them, can't run on Apple Silicon, so the script passes `-Dlaunch4j.skip=true`. To build it
+  without releasing:
+  `mvn -P windows-linux verify -DskipTests -Dlaunch4j.skip=true -Drevision=2.0.17-dennis.2`. The output
+  is `forge-installer/target/forge-installer-<version>.tar.bz2`. It needs `verify`, not `package`.
 - To replace the .dmg on an existing release, build it as above, rename it to
   `Forge-<version>-macos-arm64.dmg`, and run
   `gh release upload <tag> <file> --repo dennisfriedrichsen/forge --clobber`.
