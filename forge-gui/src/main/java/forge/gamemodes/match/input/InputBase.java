@@ -161,7 +161,8 @@ public abstract class InputBase implements java.io.Serializable, Input {
         if (!FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT)) {
             return null;
         }
-        if (sa == null) {
+        // some engine prompts, like the untap step's, use an ability with no host
+        if (sa == null || sa.getHostCard() == null) {
             return card == null ? null : card.toString();
         }
         final String host = sa.getHostCard().toString();
