@@ -2648,7 +2648,7 @@ public class FlatMonteCarloLoopRunnerTest extends AITest {
         final Card assault = addCardToZone("Aggravated Assault", ai, ZoneType.Battlefield);
         addCardToZone("Nature's Will", ai, ZoneType.Battlefield);
         addCardToZone("Grizzly Bears", ai, ZoneType.Battlefield).setSickness(false);
-        opp.addChangedKeywords(java.util.Arrays.asList("Protection from everything"), new ArrayList<String>(), 1L, 0L);
+        opp.addChangedKeywords(java.util.Arrays.asList("Protection from everything"), new ArrayList<String>(), 1L, null);
         game.getAction().checkStateEffects(true);
         opp.setLife(6, null);
         final SpellAbility step = LoopRunner.next(ai, abilitiesOf(assault), s -> true);

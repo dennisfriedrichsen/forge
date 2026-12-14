@@ -523,7 +523,7 @@ public final class StaticAbilityContinuous {
         for (final Player p : affectedPlayers) {
             // add keywords
             if (addKeywords != null && !addKeywords.isEmpty()) {
-                p.addChangedKeywords(addKeywords, removeKeywords, se.getTimestamp(), stAb.getId());
+                p.addChangedKeywords(addKeywords, removeKeywords, se.getTimestamp(), stAb);
             }
 
             if (layer == StaticAbilityLayer.RULES) {

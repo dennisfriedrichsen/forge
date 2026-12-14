@@ -21,9 +21,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 
 import forge.game.Game;
 import forge.game.ability.AbilityKey;
@@ -102,18 +104,21 @@ public class Untap extends Phase {
         untapList.removeAll(bounceList);
 
         final Map<String, Integer> restrictUntap = Maps.newHashMap();
+        final Map<String, Card> restrictSource = Maps.newHashMap();
         for (KeywordInterface ki : active.getKeywords()) {
             String kw = ki.getOriginal();
+            final Card source = ki.getStatic() == null ? null : ki.getStatic().getHostCard();
             if (kw.startsWith("UntapAdjust")) {
                 String[] parse = kw.split(":");
                 if (!restrictUntap.containsKey(parse[1])
                         || Integer.parseInt(parse[2]) < restrictUntap.get(parse[1])) {
                     restrictUntap.put(parse[1], Integer.parseInt(parse[2]));
+                    restrictSource.put(parse[1], source);
                 }
             }
             if (kw.startsWith("OnlyUntapChosen")) {
                 List<String> validTypes = Arrays.asList(kw.split(":")[1].split(","));
-                final String chosen = active.getController().chooseSomeType("Card", new SpellAbility.EmptySa(ApiType.ChooseType, null, active), validTypes);
+                final String chosen = active.getController().chooseSomeType("Card", new SpellAbility.EmptySa(ApiType.ChooseType, source, active), validTypes);
                 untapList = CardLists.getType(untapList, chosen);
             }
         }
@@ -137,7 +142,13 @@ public class Untap extends Phase {
                 prompt += "\r\nAlready chosen to untap: " + restrictUntapped;
             }
             prompt += "\r\nRemaining cards that can untap: " + remaining;
-            Card chosen = active.getController().chooseSingleEntityForEffect(restrictList, new SpellAbility.EmptySa(ApiType.Untap, null, active), prompt, null);
+            // name the limiting card when a single card sets every remaining limit
+            final Set<Card> sources = Sets.newHashSet();
+            for (String key : restrictUntap.keySet()) {
+                sources.add(restrictSource.get(key));
+            }
+            final Card source = sources.size() == 1 ? sources.iterator().next() : null;
+            Card chosen = active.getController().chooseSingleEntityForEffect(restrictList, new SpellAbility.EmptySa(ApiType.Untap, source, active), prompt, null);
             if (chosen != null) {
                 for (Entry<String, Integer> rest : restrictUntap.entrySet()) {
                     if (chosen.isValid(rest.getKey(), active, null, null)) {
