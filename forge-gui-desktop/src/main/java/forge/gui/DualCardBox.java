@@ -480,13 +480,19 @@ public class DualCardBox extends FDialog {
         final int poolSize = poolList.size();
         final boolean withinMin = remainingMin < 0 || poolSize >= remainingMin;
         final boolean withinMax = remainingMax < 0 || poolSize <= remainingMax;
-        okButton.setEnabled(withinMin && withinMax);
+        final boolean canAccept = withinMin && withinMax;
+        final boolean becameAcceptable = canAccept && !okButton.isEnabled();
+        okButton.setEnabled(canAccept);
         countLabel.setText(formatCount(poolSize, withinMin));
 
         moveAllButton.setEnabled(!poolList.isEmpty());
         moveAllBackButton.setEnabled(!destList.isEmpty());
         autoButton.setEnabled(canAuto());
         refreshHotkeyHints();
+        // Let Space accept, unless the user is typing a filter.
+        if (becameAcceptable && filter.isEmpty()) {
+            okButton.requestFocusInWindow();
+        }
     }
 
     /** Auto = "move everything from pool to dest, then accept" — only when that result satisfies constraints. */
