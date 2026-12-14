@@ -1020,11 +1020,12 @@ public class Player extends GameEntity implements Comparable<Player> {
         subtractCounter(CounterEnumType.POISON, num, source);
     }
     // ================ POISON Merged =================================
-    public final void addChangedKeywords(final List<String> addKeywords, final List<String> removeKeywords, final Long timestamp, final long staticId) {
+    public final void addChangedKeywords(final List<String> addKeywords, final List<String> removeKeywords, final Long timestamp, final StaticAbility st) {
+        final long staticId = st == null ? 0 : st.getId();
         List<KeywordInterface> kws = Lists.newArrayList();
         if (addKeywords != null) {
             for (String kw : addKeywords) {
-                kws.add(getKeywordForStaticAbility(kw, staticId));
+                kws.add(getKeywordForStaticAbility(kw, st));
             }
         }
         KeywordsChange cks = new KeywordsChange(kws, removeKeywords, false);
@@ -1036,10 +1037,12 @@ public class Player extends GameEntity implements Comparable<Player> {
         game.fireEvent(new GameEventPlayerStatsChanged(this));
     }
 
-    public final KeywordInterface getKeywordForStaticAbility(String kw, final long staticId) {
+    public final KeywordInterface getKeywordForStaticAbility(String kw, final StaticAbility st) {
         KeywordInterface result;
+        final long staticId = st == null ? 0 : st.getId();
         if (staticId < 1 || !storedKeywords.contains(staticId, kw)) {
             result = Keyword.getInstance(kw);
+            result.setStatic(st);
             result.createTraits(this, false);
         } else {
             result = storedKeywords.get(staticId, kw);
