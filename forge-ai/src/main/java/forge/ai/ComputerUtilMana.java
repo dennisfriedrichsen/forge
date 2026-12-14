@@ -1003,12 +1003,12 @@ public class ComputerUtilMana {
             final boolean ordinaryOrder = !hasConverge && !sa.hasParam("AIManaPref") && !sa.getHostCard().hasSVar("AIManaPref");
             if (ordinaryOrder) {
                 saList = sparingSourcesFirst(saList, sourcesForShards, hand, cost, ai);
-                if (toPay == ManaCostShard.GENERIC) {
-                    saList = requiredSourcesFirst(saList, cost, sa);
-                }
             }
-            // Manabarbs and its kin: this is the final ordering, after mana preferences and multi-mana requirements
+            // Manabarbs and its kin: after mana preferences
             saList = painfulSourcesLast(saList, ai, painSources);
+            if (ordinaryOrder && toPay == ManaCostShard.GENERIC) {
+                saList = requiredSourcesFirst(saList, cost, sa);
+            }
 
             SpellAbility saPayment = saList.isEmpty() ? null : chooseManaAbility(cost, sa, ai, toPay, saList, checkPlayable || !test, paymentList);
 
@@ -1213,7 +1213,8 @@ public class ComputerUtilMana {
         return paymentList;
     }
 
-    // a source adding several mana that is needed either way goes first, so nothing else is tapped beside it for no reason
+    // a source adding several mana that is needed either way goes first, so nothing else is tapped beside it for no reason:
+    // the other sources can't pay the cost without it, or the ones preferred to it can't pay the generic part
     private static Collection<SpellAbility> requiredSourcesFirst(final Collection<SpellAbility> shardProducers, final ManaCostBeingPaid cost, final SpellAbility sa) {
         final int generic = cost.getGenericManaAmount();
         if (generic < 2) {
@@ -1245,7 +1246,11 @@ public class ComputerUtilMana {
             }
         }
         if (required == null) {
-            return shardProducers;
+            final SpellAbility reached = coversGenericWhenReached(shardProducers, generic, sa);
+            if (reached == null) {
+                return shardProducers;
+            }
+            required = Lists.newArrayList(reached);
         }
 
         for (final SpellAbility ma : shardProducers) {
@@ -1254,6 +1259,26 @@ public class ComputerUtilMana {
             }
         }
         return required;
+    }
+
+    // the first source that pays the whole generic part alone, when the sources ahead of it can't pay that part
+    private static SpellAbility coversGenericWhenReached(final Collection<SpellAbility> shardProducers, final int generic, final SpellAbility sa) {
+        final Set<Card> ahead = new HashSet<>();
+        int manaAhead = 0;
+        for (final SpellAbility ma : shardProducers) {
+            if (manaAhead >= generic) {
+                return null;
+            }
+            final int amount = ma.totalAmountOfManaGenerated(sa, true);
+            // a filter's own cost would be paid from the sources it was meant to spare
+            if (amount >= generic && getManaToActivate(ma) == 0) {
+                return ma;
+            }
+            if (ahead.add(ma.getHostCard())) {
+                manaAhead += amount;
+            }
+        }
+        return null;
     }
 
     /**
