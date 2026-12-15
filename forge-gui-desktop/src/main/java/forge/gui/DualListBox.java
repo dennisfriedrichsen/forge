@@ -223,11 +223,12 @@ public class DualListBox<T> extends FDialog {
         }
     }
 
-    /**
-     * A face-down card the local player may look at (e.g. exiled by Scroll Rack) would otherwise be
-     * listed as "Face-down card", leaving nothing to choose by.
-     */
     private String labelOf(final Object item) {
+        if (item instanceof SpellAbilityView ability) {
+            final CardView host = ability.getHostCard();
+            return host == null ? ability.getDescription() : labelOf(host) + " — " + ability.getDescription();
+        }
+        // Show the identity of face-down cards the local player may look at (e.g. Scroll Rack).
         if (item instanceof CardView cv && cv.isFaceDown() && matchUI != null && matchUI.mayFlip(cv)) {
             final CardStateView realState = cv.getAlternateState();
             if (realState != null && !realState.getName().isEmpty()) {
@@ -242,7 +243,7 @@ public class DualListBox<T> extends FDialog {
         final ListCellRenderer<? super T> baseRenderer = list.getCellRenderer();
         list.setCellRenderer((lst, value, index, isSelected, cellHasFocus) -> {
             final Component c = baseRenderer.getListCellRendererComponent(lst, value, index, isSelected, cellHasFocus);
-            if (c instanceof JLabel label && value instanceof CardView) {
+            if (c instanceof JLabel label && (value instanceof CardView || value instanceof SpellAbilityView)) {
                 label.setText(labelOf(value));
             }
             return c;
