@@ -404,8 +404,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             return getGui().getInteger(localizer.getMessage("lblHowManyTimesToPay", ability.getPayCosts().getTotalMana(),
                     host.getTranslatedName()), min, max, min + 9);
         }
-        // X = 0 rarely does anything, so start at 1 when it's allowed
-        final Integer selected = "X".equals(announce) && min <= 1 && max >= 1 ? 1 : null;
+        // X = 0 rarely does anything, so start at 1 when it's allowed and affordable
+        final Integer selected = "X".equals(announce) && min <= 1 && max >= 1
+                && AvailableActions.canAffordX(player, ability, 1) ? 1 : null;
         return getGui().getInteger(localizer.getMessage("lblChooseAnnounceForCard", announceTitle,
                 host.getTranslatedName()), min, max, min + 9, selected);
     }
