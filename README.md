@@ -43,6 +43,10 @@ Join the **Forge community** on [Discord](https://discord.gg/HcPJNyD66a)!
 ## 🎮 Modes of Play
 Forge offers various exciting gameplay options:
 
+### Desktop Matches
+
+In desktop matches, you can click a mana source during payment to float mana for a filtering ability, even if that source cannot pay the current cost directly.
+
 ### 🌍 Adventure Mode
 Embark on a thrilling single-player journey where you can:
 - Explore an overworld map.
