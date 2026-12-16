@@ -17,7 +17,6 @@ Join the **Forge community** on [Discord](https://discord.gg/HcPJNyD66a)!
 - **🌐 Cross-Platform Support:** Play on **Windows, Mac, Linux,** and **Android**.
 - **🔧 Extensible Architecture:** Built in **Java**, Forge encourages developers to contribute by adding features and cards.
 - **🎮 Versatile Gameplay:** Dive into single-player modes or challenge opponents online!
-- **Simultaneous Abilities:** In desktop matches, the ordering dialog shows the source card alongside each ability.
 
 ---
 
