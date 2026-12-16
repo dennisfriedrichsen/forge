@@ -17,6 +17,7 @@
  */
 package forge;
 
+import com.google.common.io.ByteStreams;
 import com.google.common.io.Files;
 import forge.card.CardRules;
 import forge.card.ICardFace;
@@ -279,7 +280,7 @@ public class CardStorageReader {
             sw.start();
             executeLoadTask(result, taskFiles, cdlFiles);
             sw.stop();
-            final long timeOnParse = sw.getTime(TimeUnit.SECONDS);
+            final long timeOnParse = sw.getTime();
             System.out.printf("Read cards: %s files in %d ms (%d parts) %s%n", allFiles.size(), timeOnParse, taskFiles.size(), useThreadPool ? "using thread pool" : "in same thread");
         }
 
@@ -293,7 +294,7 @@ public class CardStorageReader {
             sw.start();
             executeLoadTask(result, taskZip, cdlZip);
             sw.stop();
-            final long timeOnParse = sw.getTime(TimeUnit.SECONDS);
+            final long timeOnParse = sw.getTime();
             System.out.printf("Read cards: %s archived files in %d ms (%d parts) %s%n", this.zip.size(), timeOnParse, taskZip.size(), useThreadPool ? "using thread pool" : "in same thread");
         }
 
@@ -408,8 +409,9 @@ public class CardStorageReader {
         return accumulator;
     }
 
-    private List<String> readScript(final InputStream inputStream) {
-        return FileUtil.readAllLines(new InputStreamReader(inputStream, this.charset), true);
+    private List<String> readScript(final InputStream inputStream) throws IOException {
+        // Decoding the whole script at once avoids a new charset decoder per card, which is slow on iOS.
+        return FileUtil.readAllLines(new StringReader(new String(ByteStreams.toByteArray(inputStream), this.charset)), true);
     }
 
     /**
