@@ -22,6 +22,8 @@ import java.awt.Container;
 import java.awt.KeyboardFocusManager;
 import java.awt.Rectangle;
 import java.awt.Window;
+import java.awt.event.HierarchyEvent;
+import java.awt.event.HierarchyListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -85,6 +87,12 @@ public enum CardZoomer {
     private Container overlayHome;
     private int overlayHomeLayer;
     private Rectangle overlayHomeBounds;
+    private final HierarchyListener overlayHostVisibility = event -> {
+        if ((event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0
+                && !event.getComponent().isShowing()) {
+            closeZoomer();
+        }
+    };
 
     // ctr
     CardZoomer() {
@@ -214,13 +222,15 @@ public enum CardZoomer {
 
     private void hostOverlayOnActiveWindow() {
         final Window active = KeyboardFocusManager.getCurrentKeyboardFocusManager().getActiveWindow();
-        if (!(active instanceof RootPaneContainer) || active == Singletons.getView().getFrame()) {
+        if (!(active instanceof RootPaneContainer host) || active == Singletons.getView().getFrame()) {
             return;
         }
+        hostOverlayOn(host.getLayeredPane());
+    }
 
+    private void hostOverlayOn(final JLayeredPane target) {
         final Container parent = overlay.getParent();
-        final JLayeredPane target = ((RootPaneContainer) active).getLayeredPane();
-        if (parent == target || !(parent instanceof JLayeredPane)) {
+        if (overlayHome != null || parent == target || !(parent instanceof JLayeredPane)) {
             return;
         }
 
@@ -229,6 +239,7 @@ public enum CardZoomer {
         overlayHomeBounds = overlay.getBounds();
 
         target.add(overlay, JLayeredPane.MODAL_LAYER);
+        target.addHierarchyListener(overlayHostVisibility);
         overlay.setBounds(0, 0, target.getWidth(), target.getHeight());
         overlay.validate();
     }
@@ -237,6 +248,9 @@ public enum CardZoomer {
         if (overlayHome == null) { return; }
 
         final Container borrowed = overlay.getParent();
+        if (borrowed != null) {
+            borrowed.removeHierarchyListener(overlayHostVisibility);
+        }
         ((JLayeredPane) overlayHome).add(overlay, Integer.valueOf(overlayHomeLayer));
         overlay.setBounds(overlayHomeBounds);
         overlayHome = null;
