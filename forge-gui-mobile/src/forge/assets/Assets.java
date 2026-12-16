@@ -229,13 +229,14 @@ public class Assets implements Disposable {
         return manager().get(key, BitmapFont.class);
     }
 
+    /** Decoded on first use: the frames take hundreds of MB, too much to hold from startup on low-memory devices. */
     public GifAnimation getGifAnimation() {
+        if (gifAnimation == null) {
+            FileHandle file = new FileHandle(ForgeConstants.EFFECTS_DIR + "demo.gif");
+            if (file.exists())
+                gifAnimation = new GifAnimation(file.path(), Animation.PlayMode.LOOP);
+        }
         return gifAnimation;
-    }
-
-    public void setGifAnimation(FileHandle file, Animation.PlayMode playMode) {
-        if (file.exists())
-            gifAnimation = new GifAnimation(file.path(), playMode);
     }
 
     public void playGifAnimation() {
