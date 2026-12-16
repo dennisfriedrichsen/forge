@@ -459,15 +459,12 @@ public abstract class InputPayMana extends InputSyncronizedBase {
      * Used only to pick the default (focused) button, never to block payment.
      */
     protected boolean isPaymentPointless() {
-        if (saPaidFor == null || saPaidFor.getApi() != ApiType.Untap || saPaidFor.getSubAbility() != null) {
+        // Targets may be tapped to pay the cost itself (Candelabra of Tawnos), so only judge defined untaps
+        if (saPaidFor == null || saPaidFor.getApi() != ApiType.Untap || saPaidFor.getSubAbility() != null
+                || saPaidFor.usesTargeting()) {
             return false;
         }
-        final CardCollectionView toUntap;
-        if (saPaidFor.usesTargeting()) {
-            toUntap = saPaidFor.getTargets().getTargetCards();
-        } else {
-            toUntap = AbilityUtils.getDefinedCards(saPaidFor.getHostCard(), saPaidFor.getParamOrDefault("Defined", "Self"), saPaidFor);
-        }
+        final CardCollectionView toUntap = AbilityUtils.getDefinedCards(saPaidFor.getHostCard(), saPaidFor.getParamOrDefault("Defined", "Self"), saPaidFor);
         if (toUntap.isEmpty()) {
             return false;
         }
