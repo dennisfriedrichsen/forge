@@ -12,6 +12,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.robovm.apple.foundation.NSAutoreleasePool;
 import org.robovm.apple.foundation.NSTimeZone;
 import org.robovm.apple.foundation.NSBundle;
+import org.robovm.apple.foundation.NSObject;
 import org.robovm.apple.foundation.NSProcessInfo;
 import org.robovm.apple.uikit.UIApplication;
 import org.robovm.apple.uikit.UIPasteboard;
@@ -466,6 +467,11 @@ public class Main extends IOSApplication.Delegate {
         // (monotonic, per-upload) App Store build number.
         try {
             NSBundle b = NSBundle.getMainBundle();
+            // Full version from ios-pipeline.sh, e.g. 2.0.17-dennis.15; "${...}" if the property was unset.
+            NSObject full = b.getInfoDictionaryObject("ForgeVersion");
+            if (full != null && !full.toString().isEmpty() && !full.toString().startsWith("$")) {
+                return full.toString();
+            }
             String version = b.getInfoDictionaryObject("CFBundleShortVersionString").toString();
             String build = b.getInfoDictionaryObject("CFBundleVersion").toString();
             return version + " (" + build + ")";

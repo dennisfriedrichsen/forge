@@ -19,6 +19,7 @@
 # Environment overrides (all may also live in .env):
 #   APP_ID        bundle identifier   (default: app.id from robovm.properties)
 #   APP_EXEC      executable name     (default: app.executable from robovm.properties)
+#   FORGE_VERSION version the app shows (default: the v* tag on HEAD, else pom versionCode)
 #   SIM_UDID      simulator device        (required for: sim)
 #   IPAD_UDID     devicectl install target (required for: device)
 #   SIGN_ID       codesign identity        (required for: device)
@@ -108,10 +109,17 @@ if [ ! -f "$PROPS" ]; then
     sed "s/@APP_ID@/$APP_ID/" "$ROOT/forge-gui-ios/robovm.properties.template" > "$PROPS"
     echo "generated $PROPS for $APP_ID"
 fi
-# re-stamped every run so an existing robovm.properties follows the pom
+# re-stamped every run so an existing robovm.properties follows the pom. app.version must stay
+# numeric (CFBundleShortVersionString); app.fullversion is what the app shows: FORGE_VERSION if set,
+# else the v* tag on HEAD without its v (e.g. 2.0.17-dennis.15), else the numeric version.
 APP_VERSION="$(grep -A1 '<versionCode>' "$ROOT/pom.xml" | grep -o '[0-9.]*' | head -1)"
-sed "s/^app\.version=.*/app.version=$APP_VERSION/" "$PROPS" > "$PROPS.tmp" \
+FULL_VERSION="${FORGE_VERSION:-$(git -C "$ROOT" describe --tags --exact-match --match 'v*' HEAD 2>/dev/null | sed 's/^v//')}"
+FULL_VERSION="${FULL_VERSION:-$APP_VERSION}"
+grep -v '^app\.fullversion=' "$PROPS" \
+    | sed "s/^app\.version=.*/app.version=$APP_VERSION/" > "$PROPS.tmp" \
+    && echo "app.fullversion=$FULL_VERSION" >> "$PROPS.tmp" \
     && mv -f "$PROPS.tmp" "$PROPS"
+echo "app version: $FULL_VERSION"
 APP_ID="${APP_ID:-$(sed -n 's/^app\.id=//p' "$PROPS")}"
 APP_EXEC="${APP_EXEC:-$(sed -n 's/^app\.executable=//p' "$PROPS")}"
 
