@@ -1,5 +1,7 @@
 # Marketing version (CFBundleShortVersionString): ios-pipeline.sh sets it to the pom.xml versionCode.
 app.version=@APP_VERSION@
+# Version the app shows, e.g. 2.0.17-dennis.15: also set by ios-pipeline.sh.
+app.fullversion=@APP_VERSION@
 app.id=@APP_ID@
 app.mainclass=forge.ios.Main
 app.executable=forge.ios.Main

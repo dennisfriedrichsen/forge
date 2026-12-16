@@ -41,6 +41,21 @@ macOS, a JDK 17+ (`java -version`) and the `gh` CLI, signed in.
    attached. Uploading the two ~300 MB files takes a while. Review the notes on GitHub, then click
    **Publish**. (`tools/release.sh --publish` skips the draft.)
 
+4. **Optional: install it on iPad and iPhone.** After publishing, build the iOS app from the tag
+   (see `forge-gui-ios/CLAUDE.md` for the setup):
+
+   ```bash
+   git worktree add --detach /tmp/forge-ios-release v2.0.17-dennis.2 && cp .env /tmp/forge-ios-release/
+   cd /tmp/forge-ios-release && mvn clean install -pl .,forge-core,forge-game,forge-gui,forge-gui-mobile,forge-ai -DskipTests
+   cd forge-gui-ios && pipeline/ios-pipeline.sh classpath && pipeline/ios-pipeline.sh device
+   ```
+
+   The app shows the tag's version, e.g. `2.0.17-dennis.2`. Before publishing there is no tag yet, so
+   set `FORGE_VERSION=2.0.17-dennis.2`. `device` installs on `IPAD_UDID`; to install the same build on
+   another device, run `xcrun devicectl device install app --device <UDID>
+   target/robovm.tmp/forge.ios.Main.app`. There's no iOS download on the release: the app is signed
+   with a development profile, so it only installs on your own registered devices anyway.
+
 ## Notes
 
 - The version number comes from `<versionCode>` in the root `pom.xml`. `<n>` counts up per versionCode,
