@@ -37,7 +37,7 @@ sha=$(git rev-parse "origin/$branch")
 # Version: <pom versionCode>-dennis.<n>, n one past the newest release tag for that versionCode
 version_code=$(git show "$sha:pom.xml" | sed -n 's:.*<versionCode>\(.*\)</versionCode>.*:\1:p' | head -1)
 if [[ -z "$version" ]]; then
-    last_n=$(git tag -l "v${version_code}-dennis.*" | sed "s/^v${version_code}-dennis\.//" | grep -E '^[0-9]+$' | sort -n | tail -1)
+    last_n=$(git tag -l "v${version_code}-dennis.*" | sed -nE "s/^v${version_code}-dennis\.([0-9]+)$/\1/p" | sort -n | tail -1)
     version="${version_code}-dennis.$(( ${last_n:-0} + 1 ))"
 fi
 tag="v$version"
