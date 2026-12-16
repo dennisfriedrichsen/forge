@@ -157,7 +157,7 @@ public abstract class InputBase implements java.io.Serializable, Input {
     }
 
     /** "Host (id) - ability text" to head a prompt, or null when detailed descriptions are off. */
-    protected static String abilityHeader(final CardView card, final SpellAbility sa) {
+    public static String abilityHeader(final CardView card, final SpellAbility sa) {
         if (!FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT)) {
             return null;
         }
