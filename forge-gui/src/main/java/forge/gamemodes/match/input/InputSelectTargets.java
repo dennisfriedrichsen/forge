@@ -447,9 +447,14 @@ public final class InputSelectTargets extends InputSyncronizedBase {
     }
 
     public boolean selectCardForMacro(final Card card, final ITriggerEvent triggerEvent) {
-        final int oldTargetCount = targets.size();
-        onCardSelected(card, null, triggerEvent);
-        return targets.contains(card) && targets.size() > oldTargetCount;
+        if (preselected.remove(card)) {
+            // A recorded selection confirms this suggestion, so later targets can only replace unconfirmed ones.
+            if (preselected.isEmpty() && hasAllTargets()) {
+                onOk();
+            }
+            return true;
+        }
+        return onCardSelected(card, null, triggerEvent) && targets.contains(card);
     }
 
     protected Boolean onDividedAsYouChoose(GameObject go) {
