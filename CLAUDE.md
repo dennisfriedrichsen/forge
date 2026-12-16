@@ -25,6 +25,14 @@ Never import a later module from an earlier one (the engine knows nothing about 
 | `forge-gui-android`, `forge-gui-ios` | Thin platform backends |
 | `forge-lda`, `forge-installer`, `adventure-editor` | Rarely touched tools |
 
+## Check gameplay changes against the rules
+
+Any change to what a player can do or choose, in the engine, the AI or a prompt, must follow the
+current Comprehensive Rules (https://magic.wizards.com/en/rules, with TXT/PDF downloads) and, for a
+specific card, its Gatherer rulings (https://gatherer.wizards.com). Look the rule up rather than
+working from memory, cite its number in the PR description, and say so when the text doesn't settle
+the case instead of guessing. Changes that don't touch gameplay (layout, tooling, docs) don't need this.
+
 ## Shared code runs on Android and iOS
 
 `forge-core`, `forge-game`, `forge-ai`, `forge-gui` and `forge-gui-mobile` ship to Android and to iOS

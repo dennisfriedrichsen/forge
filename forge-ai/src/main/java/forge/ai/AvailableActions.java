@@ -41,6 +41,11 @@ public final class AvailableActions {
         return withAiController(player, () -> walk(player, timeoutMs, false, Collections.emptySet()));
     }
 
+    /** Whether the player can pay sa's mana cost with X set to x. */
+    public static boolean canAffordX(Player player, SpellAbility sa, int x) {
+        return withAiController(player, () -> ComputerUtilMana.canPayManaCost(sa, player, x, false));
+    }
+
     /** Run the predictive sweep under an AI controller so cost-adjustment chooseX
      *  dispatches don't prompt (mirrors InputPayMana auto-pay). */
     private static <T> T withAiController(Player player, Supplier<T> body) {

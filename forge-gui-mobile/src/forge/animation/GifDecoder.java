@@ -610,9 +610,7 @@ public class GifDecoder {
             return;
         }
         frameCount++;
-        // create new image to receive frame data
-        image = new DixieMap(width, height, Pixmap.Format.RGBA8888);
-        setPixels(); // transfer pixel data to image
+        setPixels(); // transfer pixel data to a new image
         frames.addElement(new GifFrame(image, delay)); // add image to frame
         // list
         if (transparency) {
@@ -713,6 +711,9 @@ public class GifDecoder {
 
         Texture texture = new Texture(target);
         target.dispose();
+        for (GifFrame f : frames) {
+            f.image.dispose(); //the frames are copied into the texture, only their delays are still read
+        }
         Array<TextureRegion> texReg = new Array<>();
 
         for(h = 0; h < hzones; h++) {

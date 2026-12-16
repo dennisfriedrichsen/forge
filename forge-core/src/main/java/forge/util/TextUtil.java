@@ -20,6 +20,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.TimeZone;
+import java.util.regex.Pattern;
 
 /** 
  * TODO: Write javadoc for this type.
@@ -339,8 +340,10 @@ public class TextUtil {
      */
     public static String toSortableName(String printedName) {
         if (printedName.startsWith("\"")) printedName = printedName.substring(1);
-        return moveArticleToEnd(printedName).toLowerCase().replaceAll("[^\\s'0-9a-z]", "");
+        return NOT_SORTABLE.matcher(moveArticleToEnd(printedName).toLowerCase()).replaceAll("");
     }
+
+    private static final Pattern NOT_SORTABLE = Pattern.compile("[^\\s'0-9a-z]");
 
 
     /**

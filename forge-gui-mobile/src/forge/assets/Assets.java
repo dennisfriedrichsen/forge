@@ -229,13 +229,14 @@ public class Assets implements Disposable {
         return manager().get(key, BitmapFont.class);
     }
 
+    /** Decoded on first use: the frames take hundreds of MB, too much to hold from startup on low-memory devices. */
     public GifAnimation getGifAnimation() {
+        if (gifAnimation == null) {
+            FileHandle file = new FileHandle(ForgeConstants.EFFECTS_DIR + "demo.gif");
+            if (file.exists())
+                gifAnimation = new GifAnimation(file.path(), Animation.PlayMode.LOOP);
+        }
         return gifAnimation;
-    }
-
-    public void setGifAnimation(FileHandle file, Animation.PlayMode playMode) {
-        if (file.exists())
-            gifAnimation = new GifAnimation(file.path(), playMode);
     }
 
     public void playGifAnimation() {
@@ -418,7 +419,7 @@ public class Assets implements Disposable {
             return getBlackTexture();
         }
 
-        //internal path can be inside apk or jar..
+        // internal path can be inside apk or jar..
         if (!FileType.Absolute.equals(file.type()) || file.path().contains("fallback_skin")) {
             Texture f = fallback_skins().get(file.path());
             if (f == null) {
@@ -427,16 +428,30 @@ public class Assets implements Disposable {
             }
             return f;
         }
+
         Texture t = manager().get(file.path(), Texture.class, false);
+
         if (t == null) {
-            if (is2D)
-                manager().load(file.path(), Texture.class, new TextureParameter());
-            else
-                manager().load(file.path(), Texture.class, getTextureFilter());
+            TextureParameter filters = is2D ? new TextureParameter() : copyTextureParameter(getTextureFilter());
+            if (GuiBase.isIOS()) {
+                filters.textureData = TextureData.Factory.loadFromFile(file, filters.format, filters.genMipMaps);
+            }
+            manager().load(file.path(), Texture.class, filters);
             manager().finishLoadingAsset(file.path());
             t = manager().get(file.path(), Texture.class);
         }
         return t;
+    }
+
+    private TextureParameter copyTextureParameter(TextureParameter source) {
+        TextureParameter copy = new TextureParameter();
+        copy.format = source.format;
+        copy.genMipMaps = source.genMipMaps;
+        copy.minFilter = source.minFilter;
+        copy.magFilter = source.magFilter;
+        copy.wrapU = source.wrapU;
+        copy.wrapV = source.wrapV;
+        return copy;
     }
 
     public ParticleEffect getEffect(FileHandle file) {

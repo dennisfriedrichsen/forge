@@ -110,7 +110,7 @@ public class ProtectAllEffect extends SpellAbilityEffect {
         final String players = sa.getParamOrDefault("ValidPlayers", "");
         if (!players.isEmpty()) {
             for (final Player player : AbilityUtils.getDefinedPlayers(host, players, sa)) {
-                player.addChangedKeywords(gainsKWList, List.of(), timestamp, 0);
+                player.addChangedKeywords(gainsKWList, List.of(), timestamp, null);
 
                 if (!"Permanent".equals(sa.getParam("Duration"))) {
                     // If not Permanent, remove protection at EOT

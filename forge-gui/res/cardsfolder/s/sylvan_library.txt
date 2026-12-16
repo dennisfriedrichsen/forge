@@ -2,16 +2,12 @@ Name:Sylvan Library
 ManaCost:1 G
 Types:Enchantment
 T:Mode$ Phase | Phase$ Draw | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigDraw | TriggerDescription$ At the beginning of your draw step, you may draw two additional cards. If you do, choose two cards in your hand drawn this turn. For each of those cards, pay 4 life or put the card on top of your library.
-SVar:TrigDraw:AB$ Repeat | Cost$ Draw<2/You> | RepeatSubAbility$ DBResetGoBack | RepeatCheckSVar$ GoBack | RepeatSVarCompare$ EQ1 | SubAbility$ DBReturn
-SVar:DBResetGoBack:DB$ StoreSVar | SVar$ GoBack | Type$ Number | Expression$ 0 | SubAbility$ DBChoose
-SVar:DBChoose:DB$ ChooseCard | Defined$ You | ChoiceZone$ Hand | Choices$ Card.YouOwn+DrawnThisTurn | Amount$ X | MinAmount$ 0 | ChoiceTitle$ Choose up to two cards drawn this turn to put on top of your library. You pay 4 life for each of the two you keep. | AILogic$ WorstCard | SubAbility$ DBConfirmKeep
-SVar:DBConfirmKeep:DB$ StoreSVar | SVar$ GoBack | Type$ Number | Expression$ 1 | UnlessCost$ PayLife<LifeCost> | UnlessPayer$ You | ConditionCheckSVar$ Kept | ConditionSVarCompare$ GE1 | StackDescription$ None
-SVar:DBReturn:DB$ ChangeZone | Defined$ ChosenCard | Origin$ Hand | Destination$ Library | LibraryPosition$ 0 | Reorder$ True | SubAbility$ DBCleanup
-SVar:DBCleanup:DB$ Cleanup | ClearChosenCard$ True
-SVar:X:Count$ValidHand Card.YouOwn+DrawnThisTurn/LimitMax.2
-SVar:Chosen:Count$ChosenSize
-SVar:Kept:SVar$X/Minus.Chosen
-SVar:LifeCost:SVar$Kept/Times.4
-SVar:GoBack:Number$0
+SVar:TrigDraw:AB$ ChooseCard | Cost$ Draw<2/You> | Defined$ You | ChoiceZone$ Hand | Choices$ Card.YouOwn+DrawnThisTurn | Amount$ 2 | Mandatory$ True | ChoiceTitle$ Choose two cards drawn this turn. For each, pay 4 life or put it on top of your library. | AILogic$ WorstCard | ConditionCheckSVar$ Drawn | ConditionSVarCompare$ GT2 | SubAbility$ DBPayForChosen
+SVar:DBPayForChosen:DB$ RepeatEach | RepeatCards$ Card.ChosenCard | Zone$ Hand | UseImprinted$ True | RepeatSubAbility$ DBPayOrReturn | ConditionCheckSVar$ Drawn | ConditionSVarCompare$ GT2 | SubAbility$ DBPayForDrawn
+SVar:DBPayForDrawn:DB$ RepeatEach | RepeatCards$ Card.YouOwn+DrawnThisTurn | Zone$ Hand | UseImprinted$ True | RepeatSubAbility$ DBPayOrReturn | ConditionCheckSVar$ Drawn | ConditionSVarCompare$ LE2 | SubAbility$ DBReturn
+SVar:DBPayOrReturn:DB$ Pump | Defined$ Imprinted | RememberObjects$ Imprinted | UnlessCost$ PayLife<4> | UnlessPayer$ You | StackDescription$ put {c:Imprinted} on top of your library
+SVar:DBReturn:DB$ ChangeZone | Defined$ Remembered | Origin$ Hand | Destination$ Library | LibraryPosition$ 0 | Reorder$ True | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearChosenCard$ True | ClearRemembered$ True
+SVar:Drawn:Count$ValidHand Card.YouOwn+DrawnThisTurn
 AI:RemoveDeck:All
 Oracle:At the beginning of your draw step, you may draw two additional cards. If you do, choose two cards in your hand drawn this turn. For each of those cards, pay 4 life or put the card on top of your library.

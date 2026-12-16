@@ -130,7 +130,7 @@ public class PumpEffect extends SpellAbilityEffect {
         final String duration = sa.getParam("Duration");
 
         if (!keywords.isEmpty()) {
-            p.addChangedKeywords(keywords, List.of(), timestamp, 0);
+            p.addChangedKeywords(keywords, List.of(), timestamp, null);
         }
 
         if (!"Permanent".equals(duration)) {

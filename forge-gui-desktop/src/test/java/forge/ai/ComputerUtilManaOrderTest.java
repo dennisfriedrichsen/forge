@@ -613,4 +613,37 @@ public class ComputerUtilManaOrderTest extends SimulationTest {
         assertTrue(library.isTapped(), "expected Library of Alexandria to pay");
         assertFalse(vault.isTapped(), "did not expect Mana Vault to pay");
     }
+
+    @Test
+    public void multiManaSourceNeededAnywayPaysGenericAlone() {
+        Game game = initAndCreateGame();
+        Player p = game.getPlayers().get(1);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, p);
+
+        addCard("Birds of Paradise", p).setSickness(false);
+        Card ruby = addCard("Mox Ruby", p);
+        Card sapphire = addCard("Mox Sapphire", p);
+        addCard("Mox Pearl", p);
+        Card tropical = addCard("Tropical Island", p);
+        // scores the same as the Moxes, and comes after them
+        Card academy = addCard("Tolarian Academy", p);
+        for (String name : new String[] {"Meekstone", "Winter Orb", "Mana Vault", "Icy Manipulator", "Candelabra of Tawnos",
+                "Scroll Rack", "Howling Mine", "Library of Alexandria", "Moat"}) {
+            addCard(name, p);
+        }
+        addCardToZone("Swords to Plowshares", p, ZoneType.Hand);
+        addCardToZone("Disenchant", p, ZoneType.Hand);
+        Card angel = addCardToZone("Serra Angel", p, ZoneType.Hand);
+        game.getAction().checkStateEffects(true);
+
+        SpellAbility sa = angel.getFirstSpellAbility();
+        sa.setActivatingPlayer(p);
+        AssertJUnit.assertTrue(ComputerUtilMana.payManaCost(sa.getPayCosts(), p, sa, false));
+
+        // the Academy pays some of the generic either way, and it covers all of it
+        assertTrue(academy.isTapped(), "expected Tolarian Academy to pay");
+        assertFalse(sapphire.isTapped(), "did not expect Mox Sapphire to pay");
+        assertFalse(ruby.isTapped(), "did not expect Mox Ruby to pay");
+        assertFalse(tropical.isTapped(), "did not expect Tropical Island to pay");
+    }
 }
