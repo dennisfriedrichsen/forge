@@ -2,7 +2,7 @@ package forge.gui;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
-import java.awt.FontMetrics;
+import java.awt.Insets;
 import java.awt.GridLayout;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
@@ -170,7 +170,8 @@ public class DualListBox<T> extends FDialog {
         final FPanel leftPanel = new FPanel(new BorderLayout());
         selectOrder = new FLabel.Builder().text(Localizer.getInstance().getMessage("lblSelectOrder") + ":").build();
         leftPanel.add(selectOrder, BorderLayout.NORTH);
-        leftPanel.add(new FScrollPane(sourceList, true), BorderLayout.CENTER);
+        final FScrollPane sourceScroll = new FScrollPane(sourceList, true);
+        leftPanel.add(sourceScroll, BorderLayout.CENTER);
         leftPanel.add(okButton, BorderLayout.SOUTH);
 
         final FPanel centerPanel = new FPanel(new GridLayout(6, 1));
@@ -205,7 +206,7 @@ public class DualListBox<T> extends FDialog {
             SwingUtilities.invokeLater(() -> sourceList.setSelectedIndex(0));
         }
 
-        int columnWidth = getColumnWidth();
+        int columnWidth = getColumnWidth(sourceScroll);
         String listConstraints = "w " + columnWidth + ", h 300";
         add(leftPanel, listConstraints);
         add(centerPanel, "w 100, h 300");
@@ -250,28 +251,22 @@ public class DualListBox<T> extends FDialog {
         });
     }
 
-    private int getMaxElementWidth(UnsortedListModel<T> model) {
-        final FontMetrics metrics = this.getFontMetrics(this.getFont());
+    // Measure with the list's own renderer so its font and item padding are included.
+    private int getMaxElementWidth(FList<T> list) {
+        final ListCellRenderer<? super T> renderer = list.getCellRenderer();
+        final ListModel<T> model = list.getModel();
         int width = 0;
         for (int i = 0; i < model.getSize(); i++) {
-            final int itemWidth = metrics.stringWidth(labelOf(model.getElementAt(i)));
-            if (itemWidth > width) {
-                width = itemWidth;
-            }
+            final Component c = renderer.getListCellRendererComponent(list, model.getElementAt(i), i, false, false);
+            width = Math.max(width, c.getPreferredSize().width);
         }
         return width;
     }
 
-    private int getColumnWidth() {
-        int width = 0;
-        int srcWidth = getMaxElementWidth(this.sourceListModel);
-        if (srcWidth > width) {
-            width = srcWidth;
-        }
-        int dstWidth = getMaxElementWidth(this.destListModel);
-        if (dstWidth > width) {
-            width = dstWidth;
-        }
+    private int getColumnWidth(FScrollPane scroll) {
+        int width = Math.max(getMaxElementWidth(this.sourceList), getMaxElementWidth(this.destList));
+        final Insets insets = scroll.getInsets();
+        width += scroll.getVerticalScrollBar().getPreferredSize().width + insets.left + insets.right;
         final int minWidth = 250;
         if (width < minWidth) {
             width = minWidth;
