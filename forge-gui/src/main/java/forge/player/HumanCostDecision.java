@@ -732,7 +732,8 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         }
 
         // for costs declared mandatory, this is only reachable with a valid amount
-        if (player.canPayLife(c, isEffect(), ability) && controller.confirmPayment(cost, message, ability)) {
+        final boolean defaultIsYes = !ability.hasParam("UnlessDefaultNo");
+        if (player.canPayLife(c, isEffect(), ability) && controller.confirmPayment(cost, message, ability, defaultIsYes)) {
             //force mandatory if paylife is paid.. todo add check if all can be paid
             if (!player.getGame().EXPERIMENTAL_RESTORE_SNAPSHOT) {
                 // If we can restore the game state, don't force the SA to be mandatory

@@ -2366,6 +2366,10 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     @Override
     public boolean confirmPayment(final CostPart costPart, final String question, SpellAbility sa) {
+        return confirmPayment(costPart, question, sa, true);
+    }
+
+    boolean confirmPayment(final CostPart costPart, final String question, SpellAbility sa, final boolean defaultIsYes) {
         // Strip Mine and the like: show the host (the sacrificed or paid card) together with every targeted card
         final List<Card> targeted = getPaymentAffectedCards(sa);
         if (!targeted.isEmpty()) {
@@ -2400,9 +2404,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 //prevent NPE when overriding the cardView, the getPaperCardFromImageKey can return null making the GUI freeze, reset the view if error happens
                 cardView = sa.getCardView();
             }
-            return getGui().confirm(cardView, question.replaceAll("\n", " "));
+            return getGui().confirm(cardView, question.replaceAll("\n", " "), defaultIsYes, InputConfirm.defaultOptions);
         }
-        final boolean result = InputConfirm.confirm(this, sa, question);
+        final boolean result = InputConfirm.confirm(this, sa, question, defaultIsYes, InputConfirm.defaultOptions);
         if (result) {
             macros().addRememberedAction(new PayCostAction(sa.getCardView()));
         }
