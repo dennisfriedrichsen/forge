@@ -2,10 +2,10 @@ Name:Sylvan Library
 ManaCost:1 G
 Types:Enchantment
 T:Mode$ Phase | Phase$ Draw | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigDraw | TriggerDescription$ At the beginning of your draw step, you may draw two additional cards. If you do, choose two cards in your hand drawn this turn. For each of those cards, pay 4 life or put the card on top of your library.
-SVar:TrigDraw:AB$ ChooseCard | Cost$ Draw<2/You> | Defined$ You | ChoiceZone$ Hand | Choices$ Card.YouOwn+DrawnThisTurn | Amount$ 2 | Mandatory$ True | ChoiceTitle$ Choose two cards drawn this turn. For each, pay 4 life or put it on top of your library. | AILogic$ WorstCard | ConditionCheckSVar$ Drawn | ConditionSVarCompare$ GT2 | SubAbility$ DBPayForChosen
+SVar:TrigDraw:AB$ ChooseCard | Cost$ Draw<2/You> | Defined$ You | ChoiceZone$ Hand | Choices$ Card.YouOwn+DrawnThisTurn | Amount$ 2 | Mandatory$ True | ChoiceTitle$ Choose two cards drawn this turn. For each, you will then pay 4 life to keep it or put it back on top of your library. | AILogic$ WorstCard | ConditionCheckSVar$ Drawn | ConditionSVarCompare$ GT2 | SubAbility$ DBPayForChosen
 SVar:DBPayForChosen:DB$ RepeatEach | RepeatCards$ Card.ChosenCard | Zone$ Hand | UseImprinted$ True | RepeatSubAbility$ DBPayOrReturn | ConditionCheckSVar$ Drawn | ConditionSVarCompare$ GT2 | SubAbility$ DBPayForDrawn
 SVar:DBPayForDrawn:DB$ RepeatEach | RepeatCards$ Card.YouOwn+DrawnThisTurn | Zone$ Hand | UseImprinted$ True | RepeatSubAbility$ DBPayOrReturn | ConditionCheckSVar$ Drawn | ConditionSVarCompare$ LE2 | SubAbility$ DBReturn
-SVar:DBPayOrReturn:DB$ Pump | Defined$ Imprinted | RememberObjects$ Imprinted | UnlessCost$ PayLife<4> | UnlessPayer$ You | StackDescription$ put {c:Imprinted} on top of your library
+SVar:DBPayOrReturn:DB$ Pump | Defined$ Imprinted | RememberObjects$ Imprinted | UnlessCost$ PayLife<4> | UnlessPayer$ You | UnlessDefaultNo$ True | StackDescription$ put {c:Imprinted} on top of your library
 SVar:DBReturn:DB$ ChangeZone | Defined$ Remembered | Origin$ Hand | Destination$ Library | LibraryPosition$ 0 | Reorder$ True | SubAbility$ DBCleanup
 SVar:DBCleanup:DB$ Cleanup | ClearChosenCard$ True | ClearRemembered$ True
 SVar:Drawn:Count$ValidHand Card.YouOwn+DrawnThisTurn
