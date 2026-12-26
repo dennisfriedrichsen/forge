@@ -3,6 +3,8 @@ package forge.deck;
 import forge.card.CardEdition;
 import forge.card.ColorSet;
 import forge.card.MagicColor;
+import forge.game.GameFormat;
+import forge.game.IHasGameType;
 import forge.item.PaperCard;
 import forge.itemmanager.IItemManager;
 
@@ -62,7 +64,9 @@ public class ColorDeckGenerator extends DeckProxy implements Comparable<ColorDec
             selection.add(deck.getName());
         }
         if (DeckgenUtil.colorCheck(selection)) {
-            return DeckgenUtil.buildColorDeck(selection, formatFilter, isAi);
+            final GameFormat format = formatFilter == null && lstDecks instanceof IHasGameType list ? list.getFormat() : null;
+            return format == null ? DeckgenUtil.buildColorDeck(selection, formatFilter, isAi)
+                    : DeckgenUtil.buildFormatColorDeck(selection, format, isAi);
         }
         return null;
     }

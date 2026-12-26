@@ -104,6 +104,11 @@ public class GuiDesktop implements IGuiBase {
     }
 
     @Override
+    public String getGuiName() {
+        return "Desktop";
+    }
+
+    @Override
     public String getAssetsDir() {
         // For launchers that don't start in the install folder
         final String override = System.getProperty("forge.assetsDir");

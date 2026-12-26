@@ -298,6 +298,11 @@ public class DeckProxy implements InventoryItem {
         return getFaceCard(getDeck());
     }
 
+    /** Upstream's name for {@link #getFaceCard()}; delegates so every client shows the same card. */
+    public PaperCard getCoverCard() {
+        return getFaceCard();
+    }
+
     public static PaperCard getFaceCard(final Deck deck) {
         if (deck == null) {
             return null;
