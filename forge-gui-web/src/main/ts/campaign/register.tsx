@@ -3,7 +3,7 @@ import { Kind } from '../menu';
 import { t } from '../text';
 import { modes } from './modes';
 import type { Model } from '../model';
-import type { CampaignBar, CampaignPrefs, CampaignResult, CampaignStats, Reward, Trading } from '../protocol';
+import type { CampaignBar, CampaignPrefs, CampaignResult, CampaignStats, Reward, TradePick, Trading } from '../protocol';
 
 declare module '../model' {
   interface Model {
@@ -35,8 +35,8 @@ interface CampaignActions {
   campaignPref(key: string, value: string): void;
   /** Requests the sizes of the lists a campaign trades between. */
   trading(): void;
-  /** Trades the cards with these image keys out of the list for that source. */
-  trade(source: string, keys: string[]): void;
+  /** Trades the picks out of the list for that source. */
+  trade(source: string, picks: TradePick[]): void;
 }
 
 declare module '../actions' {
@@ -48,14 +48,6 @@ const NO_CAMPAIGN = { campaignBar: null, reward: null, trading: null, campaignSt
 
 /** The messages that are only stored in the campaign field of the same name. */
 const STORED = ['campaignBar', 'campaignResult', 'reward', 'trading', 'campaignStats', 'campaignPrefs'];
-
-/** The campaign modes still to come to this client. Each is shown after the ones it has, and cannot be opened. */
-const SOON = [
-  { id: 'rogue', name: 'lblRogueCommander', blurb: 'lblWebRogueBlurb', art: 'c:Path of Ancestry|C17|1',
-    icon: <><circle cx="12" cy="37" r="4" /><circle cx="36" cy="11" r="4" /><path d="M16 37h10a7 7 0 0 0 0-14h-4a7 7 0 0 1 0-12h10" /></> },
-  { id: 'quest', name: 'lblQuestMode', blurb: 'lblWebQuestBlurb', art: "c:Explorer's Scope|CMM|1",
-    icon: <><path d="M13 42V7" /><path d="M13 9h22l-6 7 6 7H13" /></> },
-] as const;
 
 const openMode = (model: Model) => modes().find(m => m.mode === model.campaign);
 
@@ -70,6 +62,7 @@ registerCampaigns({
   },
 
   message: (model, msg) => {
+    if (modes().some(m => m.message?.(model, msg))) return true;
     if (!STORED.includes(msg.t) && !modes().some(m => m.stored.includes(msg.t))) return false;
     (model as unknown as Record<string, unknown>)[msg.t] = msg;
     return true;
@@ -99,7 +92,7 @@ registerCampaigns({
       campaignPrefs: () => send({ t: 'campaignPrefs' }),
       campaignPref: (key, value) => send({ t: 'campaignPref', key, value }),
       trading: () => send({ t: 'trading' }),
-      trade: (source, keys) => send({ t: 'trade', source, keys }),
+      trade: (source, picks) => send({ t: 'trade', source, picks }),
     };
     return Object.assign(shared, ...modes().map(m => m.actions(send, model, schedule)));
   },
@@ -117,16 +110,17 @@ registerCampaigns({
           <Kind key={mode} id={mode} icon={tile.icon} artKey={tile.art} name={t(tile.name)} blurb={t(tile.blurb)}
             onClick={() => actions.campaignOpen(mode)} />
         ))}
-        {SOON.map(m => <Kind key={m.id} id={m.id} icon={m.icon} artKey={m.art} name={t(m.name)} blurb={t(m.blurb)} soon={t('lblWebComingSoon')} />)}
       </div>
     </>
   ),
+
+  draft: model => (model.campaignSave ? openMode(model)?.draft ?? null : null),
 
   ending: (model, actions) => {
     if (!model.campaignSave) return null;
     // The campaign's result sets which buttons the ending offers, so the panel waits for it
     const result = model.campaignResult;
-    if (!result) return { key: null, line: null, buttons: () => {} };
+    if (!result) return { key: null, line: null, detail: null, buttons: () => {} };
     const does: Record<string, () => void> = {
       nextGame: () => actions.nextGame(), leave: () => actions.leave(), restart: () => actions.restartGame(),
       quit: () => { actions.quitMatch(); actions.leave(); },
@@ -134,8 +128,10 @@ registerCampaigns({
     return {
       key: `${result.won}:${result.matchOver}`,
       line: result.line ?? null,
+      detail: result.detail ?? null,
       buttons: panel => result.buttons.forEach((b, i) => {
-        panel.add(b.label, b.primary, does[b.action]);
+        // An action of the mode's own leaves the match with it as the choice
+        panel.add(b.label, b.primary, does[b.action] ?? (() => actions.leave(b.action)), b.disabled, b.confirm);
         if (i === 0) panel.add(t('lblReconnectViewBattlefield'), false, panel.view);
       }),
     };

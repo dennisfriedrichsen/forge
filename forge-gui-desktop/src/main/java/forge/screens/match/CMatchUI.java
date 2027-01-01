@@ -571,14 +571,17 @@ public final class CMatchUI
         cCombat.update();
 
         // Combat pairings changed — rebuild layout so grouping reflects them
-        if (!"default".equals(FModel.getPreferences().getPref(FPref.UI_GROUP_PERMANENTS))
-                || FModel.getPreferences().getPrefBoolean(FPref.UI_SEPARATE_COMBAT_STACKS)) {
-            FThreads.invokeInEdtNowOrLater(() -> {
-                for (final VField f : getFieldViews()) {
+        final boolean regroup = !"default".equals(FModel.getPreferences().getPref(FPref.UI_GROUP_PERMANENTS))
+                || FModel.getPreferences().getPrefBoolean(FPref.UI_SEPARATE_COMBAT_STACKS);
+        FThreads.invokeInEdtNowOrLater(() -> {
+            for (final VField f : getFieldViews()) {
+                if (regroup) {
                     f.getTabletop().doLayout();
+                } else {
+                    f.getTabletop().repaint(); // attack and block icons are painted from the card's combat state
                 }
-            });
-        }
+            }
+        });
     }
 
     @Override
@@ -1043,14 +1046,8 @@ public final class CMatchUI
         updateZones(zones);
     }
 
-    @Override
     public void disableOverlay() {
         showOverlay = false;
-    }
-
-    @Override
-    public void enableOverlay() {
-        showOverlay = true;
     }
 
     @Override

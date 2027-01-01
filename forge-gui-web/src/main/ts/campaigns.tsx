@@ -3,21 +3,31 @@
 import type { FunctionComponent, VNode } from 'preact';
 import type { Actions, PageActions } from './actions';
 import type { Model } from './model';
-import type { Hello, Send, ServerMessage } from './protocol';
+import type { DraftState, Hello, Send, ServerMessage } from './protocol';
+import type { TextKey } from './text';
 
 /** How a campaign's game ends: what the result says and the buttons it offers. */
 export interface CampaignEnding {
   /** Identifies the result, so a panel drawn before the result arrived is drawn again. Null until the result arrives. */
   key: string | null;
   line: string | null;
+  /** A second line under it. */
+  detail: string | null;
   buttons(panel: EndingPanel): void;
 }
 
 /** The bottom of the result panel, where an ending adds its buttons. */
 export interface EndingPanel {
-  add(label: string, primary: boolean, onClick: () => void): void;
+  /** disabled is why the button cannot be pressed. confirm is a question to answer before the button acts. */
+  add(label: string, primary: boolean, onClick: () => void, disabled?: string, confirm?: string): void;
   /** Shows the battlefield in place of the result. */
   view(): void;
+}
+
+/** A draft played for a campaign. It has its own end screen and its own text for what leaving it costs. */
+export interface CampaignDraft {
+  Done: FunctionComponent<{ state: DraftState; actions: Actions }>;
+  leaveText: TextKey;
 }
 
 export interface CampaignHooks {
@@ -32,6 +42,8 @@ export interface CampaignHooks {
   Page: FunctionComponent<{ model: Model; actions: Actions }>;
   /** The start page's entries for the campaigns. */
   Menu: FunctionComponent<{ model: Model; actions: Actions }>;
+  /** The draft running for a campaign, or null when the draft belongs to the Limited pages. */
+  draft(model: Model): CampaignDraft | null;
   /** The campaign ending for the game that just ended, or null when the match is not part of a campaign. */
   ending(model: Model, actions: Actions): CampaignEnding | null;
 }
